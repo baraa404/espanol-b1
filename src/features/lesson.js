@@ -139,6 +139,13 @@ function bindLessonEvents(){
  $("transcript").addEventListener("click",function(e){
   if(e.target.closest&&e.target.closest("[data-loop]"))return;
   var w=e.target.closest?e.target.closest(".w"):null;if(!w)return;
+  if(!w.classList.contains("w-es")){
+   hideWordPop();
+   var jump=+w.dataset.t;
+   if(!isFinite(jump))jump=0;
+   try{state.audio.currentTime=Math.max(0,jump+0.01)}catch(err){}
+   state.audio.play().catch(function(){});
+   return}
   var gi=+w.dataset.i,segIdx=state.flat[gi]?state.flat[gi].seg:-1;
   var segs=DATA[state.track]||[],seg=segs[segIdx],pos=gi-(state.segStart[segIdx]||0);
   var item=(seg&&seg[4]&&seg[4][pos])?lookupSpanish(seg[4],pos):null;
