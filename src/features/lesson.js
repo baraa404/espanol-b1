@@ -1,24 +1,48 @@
 import {unitOf, UNITS} from "../data/content.js";
 import {DATA, RULES, TRACKS} from "../data/course-data.js";
+import {lessonTitle} from "../data/titles.js";
 import {initLessonFlash, initPractice, lessonVocab, lookupSpanish, renderFinish} from "./study.js";
 import {state} from "../lib/state.js";
-import {award, flag, setFlag, setLastLesson, touchDay} from "../lib/store.js";
+import {award, flag, setFlag, setLastLesson, touchDay, unlocked} from "../lib/store.js";
 import {bindSay, speakSpanish} from "../lib/tts.js";
 import {$, $$, esc, fmt, toast} from "../lib/utils.js";
 import {showView} from "../router.js";
 import {downloadTrack, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI} from "../services/player.js";
 /* ---------- LESSON SHELL ---------- */
 var STEPS=[["listen","Listen"],["learn","Learn"],["words","Words"],["practice","Practice"],["finish","Finish"]];
+function pausePointCount(n){
+ var segs=DATA[n]||[],c=0;
+ for(var i=0;i<segs.length-1;i++){
+  var cur=segs[i],nxt=segs[i+1];
+  if(cur[0]===0&&nxt[0]===1&&cur[1]!=="es"&&nxt[1]!=="en")c++;
+ }
+ return c;
+}
+function vocabMeta(n){
+ var items=lessonVocab(n);
+ var concepts=items.filter(function(it){return it.kind==="concept"}).length;
+ if(concepts===items.length)return items.length+" study tips";
+ if(concepts)return (items.length-concepts)+" words · "+concepts+" tips";
+ return items.length+" words";
+}
 function openLesson(n){
+ n=Math.min(90,Math.max(1,n|0));
+ if(!unlocked(n)){toast("Finish lesson "+(n-1)+" first — the path unlocks in order.");showView("path");return}
  state.track=n;state.stepInit={};state.lessonXP=0;touchDay();setLastLesson(n);
- var t=TRACKS[n-1],u=UNITS[unitOf(n)];
- $("lessonHead").innerHTML="<p class=\"kicker\">Unit "+(unitOf(n)+1)+" · "+u.cefr+" · Lesson "+n+" of 90</p><h1>"+esc(t.title)+"</h1>"+
-  "<p class=\"meta\">"+fmt(t.dur)+" of audio · "+(lessonVocab(n).length)+" words · "+((RULES[n]||[]).length)+" rules</p>";
- $$(".btn-skiplesson").forEach(function(b){b.textContent=n<90?("Skip to lesson "+(n+1)+" →"):"Back to path"});
+ var u=UNITS[unitOf(n)];
+ $("lessonHead").innerHTML="<p class=\"kicker\">Unit "+(unitOf(n)+1)+" · "+u.cefr+" · Lesson "+n+" of 90</p><h1>"+esc(lessonTitle(n))+"</h1>"+
+  "<p class=\"meta\">"+fmt(TRACKS[n-1].dur)+" of audio · "+vocabMeta(n)+" · "+((RULES[n]||[]).length)+" rules</p>";
+ var hint=$("audioHint");
+ if(hint){
+  hint.textContent=pausePointCount(n)
+   ?"Pause & Try is on: the track pauses before each answer — build it yourself out loud, then tap Play to check. Tap any dotted-underlined Spanish word for its meaning."
+   :"This lesson has no Pause & Try stops — listen through, then continue. The first line is visible; later lines stay hidden until you reach them. Tap any dotted-underlined Spanish word for its meaning.";
+ }
  renderStepper();
  showView("lesson");
  loadTrackAudio(n,true);
  renderTranscript(n);
+ refreshUpcoming();
  var f=flag(n);
  var first=!f.listen?"listen":!f.learn?"learn":!f.words?"words":!f.practice?"practice":"finish";
  goStep(first,true);
@@ -34,6 +58,11 @@ function renderStepper(){
  $("stepBarFill").style.width=((idx+1)/STEPS.length*100)+"%";
 }
 function goStep(step,skipAward){
+ var f=flag(state.track);
+ if(step==="learn"&&!f.listen){toast("Listen first, then learn the rules.");step="listen"}
+ if(step==="words"&&!f.learn){toast("Read the rules before the word cards.");step=f.listen?"learn":"listen"}
+ if(step==="practice"&&!f.words){toast("Grade the word cards before practice.");step=f.learn?"words":(f.listen?"learn":"listen")}
+ if(step==="finish"&&!f.practice){toast("Practice is required to finish this lesson.");step=f.words?"practice":(f.learn?"words":(f.listen?"learn":"listen"))}
  state.step=step;
  STEPS.forEach(function(s){$("step-"+s[0]).classList.toggle("hidden",s[0]!==step)});
  renderStepper();
@@ -43,6 +72,8 @@ function goStep(step,skipAward){
  if(step==="words"&&!state.stepInit.words){initLessonFlash(state.track);state.stepInit.words=1}
  if(step==="practice"&&!state.stepInit.practice){initPractice(state.track);state.stepInit.practice=1}
  if(step==="finish"&&!state.stepInit.finish){renderFinish(state.track);state.stepInit.finish=1}
+ var wordsBtn=$("btnToPractice");
+ if(wordsBtn)wordsBtn.disabled=!flag(state.track).words;
  window.scrollTo(0,0);
  updatePlayerUI();
 }
@@ -53,7 +84,7 @@ function openWordPop(item,word){
  var pop=$("wordPop");if(!pop)return;
  $("wpWord").textContent=word||"";
  $("wpMeaning").textContent=item?item.back:"No saved meaning yet — listen for how the teacher uses it in this line.";
- $("wpMeta").textContent=item?((item.kind||"word")+(item.track?" · Lesson "+item.track:"")+(item.note?" · "+item.note:"")):"";
+ $("wpMeta").textContent=item?((item.kind==="concept"?"study tip":(item.kind||"word"))+(item.track?" · Lesson "+item.track:"")+(item.note?" · "+item.note:"")):"";
  $("wpHear").style.display=(item&&item.es)?"":"none";
  pop.classList.remove("hidden");
 }
@@ -108,13 +139,12 @@ function bindLessonEvents(){
   var item=(seg&&seg[4]&&seg[4][pos])?lookupSpanish(seg[4],pos):null;
   state.pop={item:item,time:+w.dataset.t,word:(seg&&seg[4]&&seg[4][pos])?seg[4][pos][0]:w.textContent};
   openWordPop(item,state.pop.word);});
- $("btnToLearn").onclick=function(){setFlag(state.track,"listen");award("listen"+state.track,10,"Listening started");
+ $("btnToLearn").onclick=function(){setFlag(state.track,"listen");award("listen"+state.track,10,"Listening step done");
   if(state.audio)state.audio.pause();goStep("learn")};
  $("btnToWords").onclick=function(){setFlag(state.track,"learn");award("learn"+state.track,10,"Rules learned");goStep("words")};
- $("btnToPractice").onclick=function(){setFlag(state.track,"words");goStep("practice")};
- $$(".btn-skiplesson").forEach(function(b){b.onclick=function(){
-  hideWordPop();hideTryBar();
-  if(state.track<90)openLesson(state.track+1);else showView("path")}});
+ $("btnToPractice").onclick=function(){
+  if(!flag(state.track).words){toast("Grade every card with Again or Got it first.");return}
+  goStep("practice")};
  state.audio.addEventListener("timeupdate",function(){updatePlayerUI()});
  state.audio.addEventListener("play",function(){updatePlayerUI(true)});
  state.audio.addEventListener("pause",function(){updatePlayerUI(true)});

@@ -2,11 +2,12 @@ import {renderFlashView} from "./features/flash.js";
 import {renderPath} from "./features/path.js";
 import {renderProgress} from "./features/progress.js";
 import {renderReadingList} from "./features/reading.js";
+import {refreshGrammarLocks} from "./features/grammar.js";
 import {state} from "./lib/state.js";
-import {db} from "./lib/store.js";
 import {$, $$} from "./lib/utils.js";
 var VIEWS={path:"view-path",lesson:"view-lesson",test:"view-test",flash:"view-flash",grammar:"view-grammar",reading:"view-reading",progress:"view-progress"};
 function showView(name){
+ if(!VIEWS[name])name="path";
  if(state.audio)state.audio.pause();
  if("speechSynthesis" in window)try{speechSynthesis.cancel()}catch(e){}
  state.view=name;
@@ -16,6 +17,7 @@ function showView(name){
  if(name==="path")renderPath();
  if(name==="reading")renderReadingList();
  if(name==="flash")renderFlashView();
+ if(name==="grammar")refreshGrammarLocks();
  if(name==="progress")renderProgress();
  window.scrollTo(0,0);
 }

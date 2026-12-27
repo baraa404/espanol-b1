@@ -19,13 +19,14 @@ npm run preview    # serve the build on http://127.0.0.1:4173
 ```
 
 Lessons are a 5-step loop — Listen → Learn → Words → Practice → Finish.
-**Pause & Try** (on by default) pauses right after the teacher finishes
-each prompt and pops up a *"Your turn — pronounce it!"* card: say your
-answer out loud, then tap **"I said it — play to check"**. Upcoming
-transcript lines stay blurred until you check. Tap any dotted-underlined
-Spanish word for its meaning card. Path nodes ahead of you are greyed,
-gold ✓ means done, and a ring + "You stopped here" label marks your last
-lesson; **Skip to next lesson** buttons jump ahead anytime.
+A first visit shows a short welcome. Path nodes stay locked until the
+previous lesson is finished (practice needs 7/10). **Pause & Try** (on by
+default) pauses right after the teacher finishes each prompt and pops up a
+*"Your turn — pronounce it!"* card: say your answer out loud, then tap
+**"I said it — play to check"**. The first transcript line is visible;
+upcoming lines stay blurred until you reach them. Tap any dotted-underlined
+Spanish word for its meaning card. Green is current, gold ✓ means done,
+grey is locked. Words, grammar tenses and readings unlock as you progress.
 
 ## Offline media (premade, gitignored)
 

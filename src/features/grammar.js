@@ -1,6 +1,33 @@
 import {conjugate, PERSONS, TENSE_NAMES, VERBS} from "../lib/conjugation.js";
-import {award, db} from "../lib/store.js";
+import {award, db, highestCompleted, touchDay} from "../lib/store.js";
 import {$, $$, esc, norm, pick, saveJSON, shuffle, todayStr} from "../lib/utils.js";
+var TENSE_UNLOCK={present:10,imperfect:46,future:36,conditional:41,preterite:58,subjunctive:69};
+function tenseOpen(t){return highestCompleted()>=(TENSE_UNLOCK[t]||0)}
+function refreshTenseOptions(){
+ var sel=$("tenseSel");if(!sel)return;
+ Array.prototype.forEach.call(sel.options,function(o){
+  var open=tenseOpen(o.value);
+  o.disabled=!open;
+  o.textContent=o.textContent.replace(/ \(locked\)$/,"")+(open?"":" (locked)");
+ });
+ if(!tenseOpen(sel.value)){
+  var first=Array.prototype.filter.call(sel.options,function(o){return !o.disabled})[0];
+  sel.value=first?first.value:"present";
+ }
+ var note=$("grammarLockNote");
+ if(note){
+  var locked=Object.keys(TENSE_UNLOCK).filter(function(t){return !tenseOpen(t)});
+  note.textContent=locked.length
+   ?"Tenses unlock as you finish the matching lessons. Present opens after lesson 10; later tenses follow the path."
+   :"All tenses on this trainer are unlocked.";
+ }
+ var refs=document.querySelectorAll("#view-grammar details.ref");
+ refs.forEach(function(d){
+  var need=+d.getAttribute("data-unlock")||0;
+  d.classList.toggle("locked-ref",highestCompleted()<need);
+  if(highestCompleted()<need)d.removeAttribute("open");
+ });
+}
 var CONJ={cur:null,correct:0,total:0};
 function conjDistractors(q){
  var pool=[],seen={};
@@ -11,6 +38,12 @@ function conjDistractors(q){
  return shuffle(pool).slice(0,3);
 }
 function newConjQuestion(){
+ refreshTenseOptions();
+ if(!tenseOpen($("tenseSel").value)){
+  $("conjPrompt").textContent="Finish lesson 10 to unlock present-tense drills.";
+  $("conjOpts").innerHTML="";$("conjFeedback").textContent="";
+  return;
+ }
  var tense=$("tenseSel").value,sel=$("verbSel").value;
  var verb=sel||pick(VERBS);
  var idx=Math.floor(Math.random()*6);
@@ -33,6 +66,7 @@ function chooseConj(btn){
  if(db.conj.day!==todayStr())db.conj={day:todayStr(),correct:0,total:0};
  db.conj.total++;
  var fb=$("conjFeedback");
+ touchDay();
  if(ok){CONJ.correct++;db.conj.correct++;
   fb.className="feedback ok";fb.innerHTML="✓ Correct — <b>"+esc(q.answer)+"</b>";
   if(db.conj.correct<=15)award("conjdaily"+todayStr()+"_"+db.conj.correct,5,"Conjugation drill");
@@ -56,8 +90,11 @@ function initGrammar(){
  $("conjNew").onclick=newConjQuestion;
  $("conjTableBtn").onclick=function(){drawConjTable()};
  $("tenseSel").onchange=newConjQuestion;$("verbSel").onchange=newConjQuestion;
+ refreshTenseOptions();
  if(!CONJ.cur)newConjQuestion();
 }
+
+export function refreshGrammarLocks(){refreshTenseOptions();if(!CONJ.cur||!tenseOpen(($("tenseSel")||{}).value))newConjQuestion()}
 
 
 function getConjQuestion(){return CONJ.cur}
