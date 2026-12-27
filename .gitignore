@@ -2,8 +2,6 @@ node_modules/
 dist/
 .env
 .env.local
-# premade offline media (regenerate with the scripts in scripts/)
-public/audio/
-public/tts/
+# generated voice clips and lesson audio are committed so the site needs no API key
 scripts/out/
 .agents/

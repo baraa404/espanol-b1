@@ -28,18 +28,23 @@ upcoming lines stay blurred until you reach them. Tap any dotted-underlined
 Spanish word for its meaning card. Green is current, gold ✓ means done,
 grey is locked. Words, grammar tenses and readings unlock as you progress.
 
-## Offline media (premade, gitignored)
+## Offline media (committed)
 
-Track audio and voice clips are generated locally, not committed:
+Track audio and voice clips are stored in the repo, so the site plays them
+without an API key and without calling Deepgram.
 
 ```bash
-cp .env.example .env.local   # add your DEEPGRAM_API_KEY (never commit it)
 npm run audio                # all 90 LT tracks -> public/audio/track-NN.mp3 (48 kbps)
 npm run tts                  # every word/sentence -> public/tts/*.m4a (AAC 48 kbps)
 ```
 
+`DEEPGRAM_API_KEY` is only for generating clips ahead of time. Put it in
+`.env.local` (see `.env.example`) and never commit it. The running site does
+not read that key.
+
 **Rule: after any content update, re-run `npm run tts`** (and `npm run audio`
-if tracks change) — generators are resumable and only create missing clips.
+if tracks change), then commit the new files. Generators are resumable and
+only create missing clips.
 
 TTS voice: Deepgram **Flux** `flux-eduardo-es` → chosen final voice
 **Ernesto** (`flux-ernesto-es`, expressivity 2), generated as lossless WAV

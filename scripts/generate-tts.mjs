@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { loadApiKey, sleep, rootDir } from "./deepgram-lib.mjs";
 import { THEMES, READINGS } from "../src/data/content.js";
+import { VERBS, conjugate, TENSE_NAMES } from "../src/lib/conjugation.js";
 
 const limitArg = process.argv.find((a) => a.startsWith("--limit="))?.split("=")[1];
 let voice = (process.argv.find((a) => a.startsWith("--voice=")) || "").split("=")[1] || "flux-ernesto-es";
@@ -35,6 +36,13 @@ function collectTexts() {
     const bank = study.slice(study.indexOf("var COMBINE_BANK={"), study.indexOf("function bankCombine("));
     for (const m of bank.matchAll(/answer:"([^"]+)"/g)) add(m[1]);
   } catch {}
+  /* conjugation trainer speaks the expected form */
+  for (const verb of VERBS) {
+    add(verb);
+    for (const tense of Object.keys(TENSE_NAMES)) {
+      for (let i = 0; i < 6; i++) add(conjugate(verb, tense, i));
+    }
+  }
   return [...set].filter((t) => t.length <= 300 && /[a-záéíóúñü]/i.test(t));
 }
 
