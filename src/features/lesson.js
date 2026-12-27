@@ -3,7 +3,7 @@ import {DATA, RULES, TRACKS} from "../data/course-data.js";
 import {lessonTitle} from "../data/titles.js";
 import {initLessonFlash, initPractice, lessonVocab, lookupSpanish, renderFinish} from "./study.js";
 import {state} from "../lib/state.js";
-import {award, flag, setFlag, setLastLesson, touchDay, unlocked} from "../lib/store.js";
+import {award, db, flag, setFlag, setLastLesson, unlocked} from "../lib/store.js";
 import {bindSay, speakSpanish} from "../lib/tts.js";
 import {$, $$, esc, fmt, toast} from "../lib/utils.js";
 import {showView} from "../router.js";
@@ -18,6 +18,10 @@ function pausePointCount(n){
  }
  return c;
 }
+function listenHeard(n){
+ var p=db.progress[n];
+ return !!(p&&(p.heard||p.pos>8||p.done));
+}
 function vocabMeta(n){
  var items=lessonVocab(n);
  var concepts=items.filter(function(it){return it.kind==="concept"}).length;
@@ -28,7 +32,7 @@ function vocabMeta(n){
 function openLesson(n){
  n=Math.min(90,Math.max(1,n|0));
  if(!unlocked(n)){toast("Finish lesson "+(n-1)+" first — the path unlocks in order.");showView("path");return}
- state.track=n;state.stepInit={};state.lessonXP=0;touchDay();setLastLesson(n);
+ state.track=n;state.stepInit={};state.lessonXP=0;setLastLesson(n);
  var u=UNITS[unitOf(n)];
  $("lessonHead").innerHTML="<p class=\"kicker\">Unit "+(unitOf(n)+1)+" · "+u.cefr+" · Lesson "+n+" of 90</p><h1>"+esc(lessonTitle(n))+"</h1>"+
   "<p class=\"meta\">"+fmt(TRACKS[n-1].dur)+" of audio · "+vocabMeta(n)+" · "+((RULES[n]||[]).length)+" rules</p>";
@@ -51,6 +55,7 @@ function renderStepper(){
  var f=flag(state.track),html="";
  STEPS.forEach(function(s,i){
   var done=f[s[0]],on=s[0]===state.step;
+  if(s[0]==="listen"&&done&&!listenHeard(state.track))done=false;
   html+="<button data-step=\""+s[0]+"\" class=\""+(on?"on":done?"done":"")+"\">"+(done&&!on?"✓ ":"")+(i+1)+". "+s[1]+"</button>"});
  $("stepper").innerHTML=html;
  $$("#stepper button").forEach(function(b){b.onclick=function(){goStep(b.dataset.step)}});
@@ -139,7 +144,9 @@ function bindLessonEvents(){
   var item=(seg&&seg[4]&&seg[4][pos])?lookupSpanish(seg[4],pos):null;
   state.pop={item:item,time:+w.dataset.t,word:(seg&&seg[4]&&seg[4][pos])?seg[4][pos][0]:w.textContent};
   openWordPop(item,state.pop.word);});
- $("btnToLearn").onclick=function(){setFlag(state.track,"listen");award("listen"+state.track,10,"Listening step done");
+ $("btnToLearn").onclick=function(){setFlag(state.track,"listen");
+  if(listenHeard(state.track))award("listen"+state.track,10,"Listening step done");
+  else toast("Listen step passed without playing the audio — you can come back to it.");
   if(state.audio)state.audio.pause();goStep("learn")};
  $("btnToWords").onclick=function(){setFlag(state.track,"learn");award("learn"+state.track,10,"Rules learned");goStep("words")};
  $("btnToPractice").onclick=function(){

@@ -273,3 +273,19 @@ table.conj th{background:var(--soft);color:var(--mut);font-size:12px}
  .wordpop{background:#152432}
  .wp-word{color:#7cc7ee}
 }
+
+/* fixes: phone layout, combine ideas, accent notes */
+.combine-parts{align-items:stretch}
+.piece.cue.idea b{font-size:16.5px;color:var(--ink)}
+.piece.cue.idea small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.combine-plus{align-self:center;font-weight:800;color:var(--mut);font-size:18px}
+.feedback.accent-note{background:#fff6d8;border-color:#f0c040;color:#6b4e00}
+#tileCheck,#qContinue,.continue-btn,#qNext,.tile-bank,.tile-answer,.model-row,.flash-actions{scroll-margin-bottom:calc(var(--navh) + 28px);scroll-margin-top:70px}
+.toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translate(-50%,-12px)}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:480px){
+ .topstats{gap:4px;flex-shrink:0}
+ .chip-stat{font-size:11px;padding:4px 6px}
+ .brand small{display:none}
+ .wrap{padding-bottom:calc(var(--navh) + 56px)}
+}

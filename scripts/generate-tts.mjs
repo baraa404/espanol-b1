@@ -29,6 +29,12 @@ function collectTexts() {
   for (const items of Object.values(atomic)) for (const a of items) if (a[2] !== "concept") add(a[0]);
   for (const th of THEMES) for (const w of th.words) { add(w[0]); add(w[2]); }
   for (const r of READINGS) for (const p of r.text) for (const s of p.match(/[^.!?…]+[.!?…]+["”)]?\s*/g) || []) add(s);
+  /* authored combine-exercise answers live in src/features/study.js */
+  try {
+    const study = readFileSync(path.join(rootDir, "src/features/study.js"), "utf8");
+    const bank = study.slice(study.indexOf("var COMBINE_BANK={"), study.indexOf("function bankCombine("));
+    for (const m of bank.matchAll(/answer:"([^"]+)"/g)) add(m[1]);
+  } catch {}
   return [...set].filter((t) => t.length <= 300 && /[a-záéíóúñü]/i.test(t));
 }
 

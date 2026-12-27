@@ -29,6 +29,35 @@ function refreshTenseOptions(){
   if(highestCompleted()<need)d.removeAttribute("open");
  });
 }
+/* Only drill verbs and persons the learner has met on the path.
+   Lesson numbers are where the course first teaches each verb. */
+var VERB_LESSON={hablar:11,comer:10,vivir:18,estudiar:20,trabajar:50,viajar:20,comprar:27,vender:12,aprender:20,escribir:20,
+ salir:13,tener:10,poder:13,querer:4,saber:9,conocer:45,poner:14,venir:8,decir:39,hacer:13,ver:7,dar:24,preferir:18,sentir:23,
+ volver:74,jugar:58,empezar:16,encontrar:16,pedir:30,seguir:75,dormir:16,contar:71,mostrar:7,traer:84,"oír":84,ser:29,estar:29,
+ ir:6,buscar:53,llegar:61,pensar:15,cerrar:17,recordar:67,esperar:13,cocinar:25,bailar:41,leer:68};
+function reachedForGrammar(){return Math.max(highestCompleted(),0)}
+function availableVerbs(){
+ var h=reachedForGrammar();
+ var pool=VERBS.filter(function(v){return (VERB_LESSON[v]||1)<=h});
+ return pool.length?pool:["comer","tener","ir"];
+}
+function availablePersons(){
+ var h=reachedForGrammar(),p=[0,1,2,3,5];
+ /* nosotros is taught around lesson 18; vosotros only in lesson 90 */
+ if(h<18)p=[0,1,2,5];
+ if(h>=90)p=[0,1,2,3,4,5];
+ return p;
+}
+function refreshVerbOptions(){
+ var sel=$("verbSel");if(!sel)return;
+ var pool=availableVerbs(),cur=sel.value;
+ Array.prototype.forEach.call(sel.options,function(o){
+  if(!o.value)return;
+  var ok=pool.indexOf(o.value)>=0;
+  o.disabled=!ok;o.hidden=!ok;
+ });
+ if(cur&&pool.indexOf(cur)<0)sel.value="";
+}
 var CONJ={cur:null,correct:0,total:0};
 function conjDistractors(q){
  var pool=[],seen={};
@@ -58,8 +87,12 @@ function newConjQuestion(){
   return;
  }
  var tense=$("tenseSel").value,sel=$("verbSel").value;
- var verb=sel||pick(VERBS);
- var idx=Math.floor(Math.random()*6);
+ refreshVerbOptions();
+ var pool=availableVerbs();
+ if(sel&&pool.indexOf(sel)<0)sel="";
+ var verb=sel||pick(pool);
+ var persons=availablePersons();
+ var idx=persons[Math.floor(Math.random()*persons.length)];
  var q={verb:verb,tense:tense,idx:idx,answer:conjugate(verb,tense,idx),done:false,letters:letterTilesFor(conjugate(verb,tense,idx)),placed:[]};
  CONJ.cur=q;
  $("conjPrompt").innerHTML=esc(verb)+" <small>"+esc(PERSONS[idx])+" · "+esc(TENSE_NAMES[tense])+"</small>";
@@ -87,13 +120,15 @@ function checkConj(){
  if(!q||q.done||!q.placed.length)return;
  var val=q.placed.map(function(k){return q.letters[k]}).join("");
  var ok=norm(val)===norm(q.answer);
+ var accentOff=ok&&val.toLowerCase()!==String(q.answer).toLowerCase();
  q.done=true;CONJ.total++;
  if(db.conj.day!==todayStr())db.conj={day:todayStr(),correct:0,total:0};
  db.conj.total++;
  var fb=$("conjFeedback");
  touchDay();
  if(ok){CONJ.correct++;db.conj.correct++;
-  fb.className="feedback ok";fb.innerHTML="✓ Correct — <b lang=\"es\">"+esc(q.answer)+"</b> <button class=\"speak-btn\" id=\"conjHear\">▶ Hear it</button>";
+  fb.className="feedback ok"+(accentOff?" accent-note":"");
+  fb.innerHTML=(accentOff?"✓ Right letters, but the accent is missing — it is written ":"✓ Correct — ")+"<b lang=\"es\">"+esc(q.answer)+"</b>"+(accentOff?", not <b lang=\"es\">"+esc(val)+"</b>.":"")+" <button class=\"speak-btn\" id=\"conjHear\">▶ Hear it</button>";
   if(db.conj.correct<=15)award("conjdaily"+todayStr()+"_"+db.conj.correct,5,"Conjugation drill");
  }else{fb.className="feedback bad";
   fb.innerHTML="✕ You built “"+esc(val)+"”. “"+esc(q.verb)+"” ("+esc(PERSONS[q.idx])+", "+esc(TENSE_NAMES[q.tense])+") = <b lang=\"es\">"+esc(q.answer)+"</b> <button class=\"speak-btn\" id=\"conjHear\">▶ Hear it</button>"}
@@ -107,7 +142,7 @@ function checkConj(){
 function drawConjTable(keep){
  var q=CONJ.cur;if(!q)return;
  var html="<table class=\"conj\"><tr><th>Person</th><th>"+esc(q.verb)+" — "+esc(TENSE_NAMES[q.tense])+"</th></tr>";
- PERSONS.forEach(function(p,i){var f=conjugate(q.verb,q.tense,i);
+ PERSONS.forEach(function(p,i){if(i===4&&reachedForGrammar()<90)return;var f=conjugate(q.verb,q.tense,i);
   html+="<tr"+(i===q.idx?" style=\"font-weight:800;background:#d7ffb8\"":"")+"><td>"+esc(p)+"</td><td>"+esc(f)+"</td></tr>"});
  $("conjTable").innerHTML=html+"</table>";
 }

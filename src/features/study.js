@@ -196,7 +196,11 @@ function letterTiles(word,seed){
  return sh;
 }
 
-/* ---- combine: sentences that join two ideas ---- */
+/* ---- combine: sentences that join two ideas ----
+   The learner sees the two ideas in English and builds the one Spanish sentence.
+   Joined sentences come from the course examples; lessons that teach no joined sentence
+   get a combine built from two sentences of that lesson (joined with y / pero), so the
+   exercise changes from lesson to lesson instead of repeating one sentence. */
 var JOIN_ES=/,?\s+(pero|porque|cuando|y|o|aunque|si)\s+/i;
 function combineSplit(e){
  var m=JOIN_ES.exec(e.es.replace(/^(cuando|si)\s+/i,""));
@@ -205,6 +209,99 @@ function combineSplit(e){
  if(parts.length<2)return null;
  if(parts.some(function(p){return wordCount(p)<2}))return null;
  return parts;
+}
+var JOIN_EN={but:"but",because:"because",and:"and",or:"or",although:"although",if:"if",when:"when",so:"so"};
+function englishParts(en){
+ var s=cleanEn(en).replace(/\s*\([^)]*\)/g,"").trim();
+ var lead=/^(when|if)\s+(.+?),\s+(.+?)[.?!]?$/i.exec(s);
+ if(lead)return [lead[1].charAt(0).toUpperCase()+lead[1].slice(1).toLowerCase()+" "+lead[2],lead[3]];
+ var m=/^(.+?)(?:,\s*|\s+)(but|because|and|or|although|if|when|so)\s+(.+?)[.?!]?$/i.exec(s);
+ if(!m)return null;
+ return [m[1].trim(),m[2].toLowerCase()+" "+m[3].trim()];
+}
+/* Authored combines for lessons whose examples never join two ideas.
+   a / b: the two ideas (Spanish, English). answer: the joined sentence. */
+var COMBINE_BANK={
+ 7:[{a:"I want to continue",b:"and I want to see them",answer:"Quiero continuar y quiero verlos.",en:"I want to continue and I want to see them."}],
+ 8:[{a:"I want to see her",b:"but I must continue",answer:"Quiero verla, pero debo continuar.",en:"I want to see her, but I must continue."}],
+ 9:[{a:"I want to know",b:"but I do not want to know now",answer:"Quiero saber, pero no quiero saber ahora.",en:"I want to know, but I do not want to know now."}],
+ 10:[{a:"I am going to eat",b:"and I am coming tomorrow",answer:"Voy a comer y vengo mañana.",en:"I am going to eat, and I am coming tomorrow."}],
+ 11:[{a:"I am going to speak",b:"but they are not speaking with Pablo",answer:"Voy a hablar, pero no hablan con Pablo.",en:"I am going to speak, but they are not speaking with Pablo."}],
+ 12:[{a:"I am selling the houses",b:"and they are selling it to me",answer:"Vendo las casas y me lo venden.",en:"I am selling the houses, and they are selling it to me."}],
+ 13:[{a:"What are you doing?",b:"and why can't you come?",answer:"¿Qué haces y por qué no puedes venir?",en:"What are you doing, and why can't you come?"}],
+ 15:[{a:"I want to know what's happening",b:"and I plan to eat later",answer:"Quiero saber qué pasa y pienso comer más tarde.",en:"I want to know what's happening, and I plan to eat later."}],
+ 16:[{a:"I can",b:"but I am sleeping",answer:"Puedo, pero duermo.",en:"I can, but I am sleeping."}],
+ 17:[{a:"I don't drink alcohol",b:"and I don't take sugar",answer:"No tomo alcohol y no tomo azúcar.",en:"I don't drink alcohol, and I don't take sugar."}],
+ 20:[{a:"We are going to see her",b:"and we will see each other next week",answer:"Vamos a verla y nos vemos la semana que viene.",en:"We are going to see her, and we will see each other next week."}],
+ 21:[{a:"I have spoken",b:"but I have lost it",answer:"He hablado, pero lo he perdido.",en:"I have spoken, but I have lost it."}],
+ 22:[{a:"I have finished it",b:"but I have lost it",answer:"Lo he terminado, pero lo he perdido.",en:"I have finished it, but I have lost it."}],
+ 23:[{a:"I have got lost",b:"but I have understood the problem",answer:"Me he perdido, pero he entendido el problema.",en:"I have got lost, but I have understood the problem."}],
+ 24:[{a:"I will give it to you tomorrow",b:"and they give it to me",answer:"Te lo doy mañana y me lo dan.",en:"I will give it to you tomorrow, and they give it to me."}],
+ 25:[{a:"He buys it for me",b:"and I buy it for you",answer:"Me lo compra y te lo compro.",en:"He buys it for me, and I buy it for you."}],
+ 26:[{a:"You want to stay",b:"but you are not staying here",answer:"Quieres quedarte, pero no te quedas aquí.",en:"You want to stay, but you are not staying here."}],
+ 27:[{a:"I want to buy the digital camera",b:"but the car is expensive",answer:"Quiero comprar la cámara digital, pero el carro es caro.",en:"I want to buy the digital camera, but the car is expensive."}],
+ 28:[{a:"The car is expensive",b:"and the cars are expensive",answer:"El carro es caro y las máquinas son caras.",en:"The car is expensive, and the cars are expensive."}],
+ 29:[{a:"I am tired",b:"but we are tired too",answer:"Estoy cansada, pero estamos cansados también.",en:"I am tired, but we are tired too."}],
+ 31:[{a:"I am a student",b:"and it is possible",answer:"Soy estudiante y es posible.",en:"I am a student, and it is possible."}],
+ 32:[{a:"It is boring",b:"but he is bored",answer:"Es aburrido, pero está aburrido.",en:"It is boring, but he is bored."}],
+ 33:[{a:"I am smart",b:"but I am ready",answer:"Soy listo, pero estoy listo.",en:"I am smart, but I am ready."}],
+ 34:[{a:"I am speaking",b:"and I am eating",answer:"Estoy hablando y estoy comiendo.",en:"I am speaking, and I am eating."}],
+ 35:[{a:"I am leaving soon",b:"but I am leaving tomorrow",answer:"Salgo pronto, pero salgo mañana.",en:"I am leaving soon, but I am leaving tomorrow."}],
+ 36:[{a:"I am going to have breakfast with them",b:"and I will stay here",answer:"Voy a desayunar con ellos y me quedaré aquí.",en:"I am going to have breakfast with them, and I will stay here."}],
+ 37:[{a:"They will give it to you",b:"but they will not give it to us",answer:"Te lo darán, pero no nos lo darán.",en:"They will give it to you, but they will not give it to us."}],
+ 38:[{a:"I stay",b:"and we speak to each other",answer:"Me quedo y nos hablamos.",en:"I stay, and we speak to each other."}],
+ 39:[{a:"I want to tell him",b:"but it is for you guys",answer:"Le quiero decir, pero es para ustedes.",en:"I want to tell him, but it is for you guys."}],
+ 40:[{a:"I think about you",b:"and we think about her",answer:"Pienso en ti y pensamos en ella.",en:"I think about you, and we think about her."}],
+ 41:[{a:"I would eat",b:"but I do not have time",answer:"Comería, pero no tengo tiempo.",en:"I would eat, but I do not have time."}],
+ 42:[{a:"I would like to eat now",b:"and I would like to see you",answer:"Me gustaría comer ahora y me gustaría verte.",en:"I would like to eat now, and I would like to see you."}],
+ 43:[{a:"I would have gone",b:"and we would have eaten",answer:"Habría ido y habríamos comido.",en:"I would have gone, and we would have eaten."}],
+ 45:[{a:"It interests me",b:"but does it not interest you?",answer:"Me interesa, pero ¿no te interesa?",en:"It interests me, but does it not interest you?"}],
+ 47:[{a:"He was burning the dinner",b:"and the sun burns me",answer:"Él quemaba la cena y el sol me quema.",en:"He was burning the dinner, and the sun burns me."}],
+ 48:[{a:"I was selling it",b:"but it was for sale",answer:"Lo vendía, pero se vendía.",en:"I was selling it, but it was for sale."}],
+ 51:[{a:"I have come because of you",b:"and I am here to see you",answer:"He venido por ti y estoy aquí para verte.",en:"I have come because of you, and I am here to see you."}],
+ 52:[{a:"I am here to see you",b:"and I have called you to talk about it",answer:"Estoy aquí para verte y te he llamado para hablarlo.",en:"I am here to see you, and I have called you to talk about it."}],
+ 54:[{a:"It is closed",b:"and I am lost",answer:"Está cerrada y estoy perdido.",en:"It is closed, and I am lost."}],
+ 55:[{a:"I should have cancelled",b:"but I could have gone",answer:"Debería haber cancelado, pero podría haber ido.",en:"I should have cancelled, but I could have gone."}],
+ 56:[{a:"Where are you from?",b:"and where are you going?",answer:"¿De dónde eres y a dónde vas?",en:"Where are you from, and where are you going?"}],
+ 57:[{a:"They live together",b:"but we do not speak like that",answer:"Viven juntos, pero no hablamos así.",en:"They live together, but we do not speak like that."}],
+ 59:[{a:"I did not see anything",b:"and I did not eat anything",answer:"No vi nada y no comí nada.",en:"I did not see anything, and I did not eat anything."}],
+ 61:[{a:"I was speaking on the phone",b:"when María arrived",answer:"Hablaba por teléfono cuando llegó María.",en:"I was speaking on the phone when María arrived."}],
+ 62:[{a:"He gave it to me",b:"and I gave it to you",answer:"Me lo dio y te lo di.",en:"He gave it to me, and I gave it to you."}],
+ 63:[{a:"I remember",b:"but we don't remember",answer:"Me acuerdo, pero no nos acordamos.",en:"I remember, but we don't remember."}],
+ 64:[{a:"I saw him two weeks ago",b:"but didn't you go out last night?",answer:"Lo vi hace dos semanas, pero ¿no saliste anoche?",en:"I saw him two weeks ago, but didn't you go out last night?"}],
+ 65:[{a:"I saw him once",b:"and I want to see them one more time",answer:"Lo vi una vez y quiero verlos una vez más.",en:"I saw him once, and I want to see them one more time."}],
+ 66:[{a:"My leg hurts",b:"but my head hurts too",answer:"Me duele la pierna, pero me duele la cabeza también.",en:"My leg hurts, but my head hurts too."}],
+ 67:[{a:"Yes, I want it",b:"but where are you?",answer:"Sí lo quiero, pero ¿dónde estás?",en:"Yes, I want it, but where are you?"}],
+ 68:[{a:"I don't believe this",b:"but I was so tired",answer:"No creo esto, pero estaba tan cansada.",en:"I don't believe this, but I was so tired."}],
+ 69:[{a:"I want you to wait",b:"but do you want me to wait for you?",answer:"Quiero que esperes, pero ¿quieres que te espere?",en:"I want you to wait, but do you want me to wait for you?"}],
+ 70:[{a:"I prefer them to stay",b:"but I prefer them not to stay here",answer:"Prefiero que se queden, pero prefiero que no se queden aquí.",en:"I prefer them to stay, but I prefer them not to stay here."}],
+ 71:[{a:"I want you to tell me something",b:"and I hope you count on me",answer:"Quiero que me cuentes algo y espero que cuentes conmigo.",en:"I want you to tell me something, and I hope you count on me."}],
+ 72:[{a:"Don't speak",b:"and don't stay here",answer:"No hables y no te quedes aquí.",en:"Don't speak, and don't stay here."}],
+ 73:[{a:"Let's not wait",b:"and let him be quiet",answer:"No esperemos y que se calle.",en:"Let's not wait, and let him be quiet."}],
+ 74:[{a:"I have done it so that you come back",b:"and we have met up to speak",answer:"Lo he hecho para que vuelvas y nos hemos encontrado para hablar.",en:"I have done it so that you come back, and we have met up to speak."}],
+ 75:[{a:"Do it wherever you want",b:"and eat whatever you prefer",answer:"Hazlo donde quieras y come lo que prefieras.",en:"Do it wherever you want, and eat whatever you prefer."}],
+ 76:[{a:"There are two people here who speak Spanish",b:"but is there somebody here who speaks Spanish?",answer:"Hay dos personas aquí que hablan español, pero ¿hay alguien aquí que hable español?",en:"There are two people here who speak Spanish, but is there somebody here who speaks Spanish?"}],
+ 78:[{a:"I keep speaking",b:"and it is probable that he keeps speaking",answer:"Sigo hablando y es probable que siga hablando.",en:"I keep speaking, and it is probable that he keeps speaking."}],
+ 79:[{a:"Leave me a message",b:"and hopefully it will be soon",answer:"Déjeme un mensaje y ojalá sea pronto.",en:"Leave me a message, and hopefully it will be soon."}],
+ 80:[{a:"The dinner burns on me",b:"and the battery always runs out on me",answer:"La cena se me quema y la batería siempre se me acaba.",en:"The dinner burns on me, and the battery always runs out on me."}],
+ 81:[{a:"I don't want it to happen again",b:"but I was hoping he would call me",answer:"No quiero que vuelva a pasar, pero esperaba que me llamara.",en:"I don't want it to happen again, but I was hoping he would call me."}],
+ 82:[{a:"It's okay that they find it",b:"but it's not very relevant that they find it",answer:"Está bien que lo encuentren, pero no es muy relevante que lo encuentren.",en:"It's okay that they find it, but it's not very relevant that they find it."}],
+ 83:[{a:"If I could cook",b:"I would cook",answer:"Si pudiera cocinar, cocinaría.",en:"If I could cook, I would cook."}],
+ 84:[{a:"I want you to come",b:"but I don't want you to distract me",answer:"Quiero que vengas, pero no quiero que me distraigas.",en:"I want you to come, but I don't want you to distract me."}],
+ 85:[{a:"Put it here",b:"but don't put it here",answer:"Póngalo aquí, pero no lo ponga aquí.",en:"Put it here, but don't put it here."}],
+ 87:[{a:"I had to go",b:"but where were you?",answer:"Tenía que ir, pero ¿dónde estabas?",en:"I had to go, but where were you?"}],
+ 88:[{a:"He came with wine",b:"and I brought a suit",answer:"Vino con vino y traje un traje.",en:"He came with wine, and I brought a suit."}],
+ 89:[{a:"I have four too many",b:"but there are too many houses",answer:"Tengo cuatro de más, pero hay demasiadas casas.",en:"I have four too many, but there are too many houses."}],
+ 90:[{a:"Now we speak Spanish",b:"and we are Spanish speakers",answer:"Ahora hablamos español y somos hispanohablantes.",en:"Now we speak Spanish, and we are Spanish speakers."}],
+};
+function bankCombine(lesson,upto){
+ var list=COMBINE_BANK[lesson];
+ if(!list){
+  /* later lessons: reuse the nearest earlier authored combine only if nothing else exists */
+  return null;
+ }
+ var c=list[0];
+ return {es:c.answer,en:c.en,track:lesson,partsEn:[c.a,c.b]};
 }
 
 /* ---- fix: one-word error built from contrasts the course itself teaches ---- */
@@ -235,6 +332,11 @@ function makeFix(e,upto,seed){
  if(!opts.length)return null;
  var o=shuffle(opts,seed)[0];
  var broken=t.slice();broken[o.i]=o.wrong;
+ /* keep the sentence punctuation (¿ ? ¡ ! , .) on the displayed words */
+ var raw=String(e.es).trim().split(/\s+/).filter(Boolean);
+ if(raw.length===t.length)broken=broken.map(function(w,i){
+  var lead=(raw[i].match(/^[¿¡]+/)||[""])[0],tail=(raw[i].match(/[.,;:!?…]+$/)||[""])[0];
+  return lead+w+tail});
  var choices=[o.right].concat(distractorWords(upto,t.concat([o.wrong]),2,seed+11));
  if(choices.map(norm).indexOf(norm(o.wrong))<0)choices.push(o.wrong);
  return {broken:broken,wrongIdx:o.i,wrong:o.wrong,right:o.right,choices:shuffle(choices,seed+5)};
@@ -250,6 +352,38 @@ function glossOf(w,upto){
  for(var n=2;n<=upto;n++){var items=atomicItems(n);for(var i=0;i<items.length;i++){if(items[i].es&&norm(items[i].front)===k)return items[i].back}}
  return "";
 }
+/* English meaning for a create piece: saved word, small word list, or a verb with a pronoun stuck on (provocarte, verlos) */
+var PIECE_GLOSS={por:"for / by",porque:"because","por qué":"why",con:"with",pero:"but",para:"for / in order to",cuando:"when",
+ si:"if","sí":"yes",que:"that / which","qué":"what",algo:"something",nada:"nothing",ahora:"now",hoy:"today","mañana":"tomorrow",
+ "aquí":"here","más":"more",muy:"very",bien:"well",tarde:"late",ya:"already",siempre:"always",nunca:"never",
+ hablan:"they speak",habla:"he/she speaks",hablas:"you speak",hablo:"I speak",hablamos:"we speak",
+ venden:"they sell",vende:"he/she sells",vendo:"I sell",pasa:"is happening / passes",quiero:"I want",quiere:"wants (he/she/formal you)",
+ puedes:"you can",puedo:"I can",puede:"can (he/she)",voy:"I go / I am going",tengo:"I have",vengo:"I come",sabe:"knows",sabes:"you know","español":"Spanish",se:"himself / herself"};
+var PRON_GLOSS={me:"myself / me",te:"you",nos:"us / ourselves",lo:"it / him",la:"it / her",los:"them",las:"them",le:"to him / her",les:"to them",se:"himself / herself"};
+function glossPiece(w,upto){
+ if(String(w).toLowerCase()==="si")return "if";
+ if(String(w).toLowerCase()==="sí")return "yes";
+ var k=norm(w),g=glossOf(w,upto);
+ if(g)return g;
+ if(PIECE_GLOSS[k])return PIECE_GLOSS[k];
+ var m=/^(.+?)(me|te|nos|lo|la|los|las|le|les|se)$/.exec(k);
+ if(m&&m[1].length>=2){
+  var stem=m[1],cands=[stem,stem+"r",stem+"ar",stem+"er",stem+"ir"];
+  /* infinitive + pronoun can drop or keep accents: mostrarte -> mostrar */
+  for(var c=0;c<cands.length;c++){var gs=glossOf(cands[c],upto);if(gs)return gs+" + "+PRON_GLOSS[m[2]]}
+  /* conjugated form + pronoun: visitarme -> visita? try infinitive via vocab back */
+ }
+ return "";
+}
+function pieceIn(sentence,piece){
+ var ne=" "+norm(sentence)+" ",np=norm(piece);
+ if(!np)return false;
+ if(ne.indexOf(" "+np+" ")>=0)return true;
+ /* multi-word piece: every word present in order */
+ var parts=np.split(" ");
+ if(parts.length>1){var at=0,ok=true;parts.forEach(function(t){var i=ne.indexOf(" "+t+" ",at);if(i<0)ok=false;else at=i+1});return ok}
+ return false;
+}
 function createTask(lesson,upto,seed,used){
  var isReal=function(e){return wordCount(e.es)>=3&&/[.?!]$/.test(e.es)};
  var pool=examplesOf(lesson).filter(isReal);
@@ -258,40 +392,48 @@ function createTask(lesson,upto,seed,used){
  if(!pool.length)pool=collectExamples(range(2,upto)).filter(function(e){return wordCount(e.es)>=2});
  if(!pool.length)return null;
  var fresh=pool.filter(function(e){return !used[norm(e.es)]});
- var base=shuffle(fresh.length?fresh:pool,seed)[0];
- used[norm(base.es)]=1;
- var content=toks(base.es).filter(function(w){return !CREATE_SKIP[norm(w)]});
- if(content.length<2)content=toks(base.es).filter(function(w){return norm(w)!=="es"});
- if(content.length<2)content=toks(base.es);
- var pieces=shuffle(content,seed+1).slice(0,2).map(function(w){return {es:w.toLowerCase(),en:glossOf(w,upto)}});
- /* anchor: a useful structure from earlier lessons, so the learner combines old + new */
+ var bases=shuffle(fresh.length?fresh:pool,seed);
  var ANCHORS=[[4,"quiero","I want"],[4,"no quiero","I do not want"],[6,"intento","I am trying to"],[7,"voy a","I am going to"],
   [9,"puedo","I can"],[10,"tengo que","I have to"],[15,"quieres","do you want"],[15,"quiero saber","I want to know"],
   [21,"he","I have (done)"],[30,"tengo que","I have to"],[36,"voy a","I am going to"],[41,"me gustaría","I would like"],
   [44,"me gusta","I like"],[69,"quiero que","I want (someone) to"],[70,"necesito","I need"],[77,"es importante","it is important"],
   [79,"ojalá","hopefully"]];
- var anchors=ANCHORS.filter(function(a){return a[0]<lesson&&toks(base.es).map(norm).indexOf(norm(a[1].split(" ")[0]))<0})
-  .map(function(a){return {es:a[1],en:a[2],old:1}});
- if(anchors.length>3)anchors=anchors.slice(-3);
- /* keep only anchors that really combine with one of the pieces somewhere in reached lessons */
- var reachEx=collectExamples(range(2,upto)).map(function(e){return " "+norm(e.es)+" "});
- anchors=anchors.filter(function(a){var na=" "+norm(a.es).split(" ")[0]+" ";
-  return pieces.some(function(p){var np=norm(p.es);return reachEx.some(function(s){return s.indexOf(na)>=0&&s.indexOf(" "+np)>=0&&s.indexOf(na)<s.indexOf(" "+np)})})});
- if(anchors.length)pieces.push(shuffle(anchors,seed+3)[0]);
- var models=[base].concat(modelsFor(pieces,upto,seed,base)).slice(0,3);
- return {pieces:pieces,models:models,track:base.track};
+ var fallback=null;
+ for(var b=0;b<bases.length;b++){
+  var base=bases[b];
+  var seenP={},content=[];
+  toks(base.es).forEach(function(w){var k=norm(w);if(CREATE_SKIP[k]||seenP[k])return;seenP[k]=1;content.push(w)});
+  if(content.length<2)toks(base.es).forEach(function(w){var k=norm(w);if(k==="es"||seenP[k])return;seenP[k]=1;content.push(w)});
+  if(content.length<2)continue;
+  var pieces=shuffle(content,seed+1+b).slice(0,2).map(function(w){return {es:w.toLowerCase(),en:glossPiece(w,upto)}});
+  /* anchor from an earlier lesson, but only if the model sentence itself uses it with the pieces */
+  var baseToks=toks(base.es).map(norm);
+  var anchors=ANCHORS.filter(function(a){
+   if(a[0]>=lesson)return false;
+   if(baseToks.indexOf(norm(a[1].split(" ")[0]))>=0)return false;
+   if(pieces.some(function(p){return norm(p.es)===norm(a[1])}))return false;
+   return pieceIn(base.es,a[1]);
+  }).map(function(a){return {es:a[1],en:a[2],old:1}});
+  if(anchors.length>3)anchors=anchors.slice(-3);
+  if(anchors.length)pieces.push(shuffle(anchors,seed+3+b)[0]);
+  var models=modelsUsing(pieces,upto,base);
+  var task={pieces:pieces,models:[base].concat(models).slice(0,3),track:base.track};
+  if(!fallback)fallback=task;
+  /* prefer a task where every piece has a meaning and a second model also uses all the pieces */
+  if(pieces.every(function(p){return !!p.en})&&models.length){used[norm(base.es)]=1;return task}
+ }
+ if(fallback){used[norm(fallback.models[0].es)]=1;return fallback}
+ return null;
 }
-function modelsFor(pieces,upto,seed,base){
- var exs=collectExamples(range(2,upto)),scored=[];
+/* other sentences from reached lessons that use every piece */
+function modelsUsing(pieces,upto,base){
+ var exs=collectExamples(range(2,upto)),out=[];
  exs.forEach(function(e){
   if(base&&norm(e.es)===norm(base.es))return;
-  var s=0,ne=" "+norm(e.es)+" ";
-  pieces.forEach(function(p){var np=norm(p.es);if(!np)return;
-   if(ne.indexOf(" "+np+" ")>=0)s+=3;
-   else np.split(" ").forEach(function(t){if(t.length>3&&ne.indexOf(" "+t.slice(0,Math.max(3,t.length-2)))>=0)s+=1})});
-  if(s>=3)scored.push({e:e,s:s})});
- scored.sort(function(a,b){return b.s-a.s});
- return scored.slice(0,2).map(function(x){return x.e});
+  if(!/[.?!]$/.test(e.es))return;
+  if(pieces.every(function(p){return pieceIn(e.es,p.es)}))out.push(e)});
+ out.sort(function(a,b){return wordCount(a.es)-wordCount(b.es)});
+ return out.slice(0,2);
 }
 
 /* Build a production session.
@@ -367,9 +509,27 @@ function buildExercises(ns,count,seedBase){
    if(!e2){if(!pushSay(review))break;continue}
    pushBuild(e2,review?"Review · Build the sentence":null);
   }else if(type==="combine"){
-   var e3=take(isUnit?[curSh,earSh,allSh]:[curSh,allSh,earSh],function(e){return !!combineSplit(e)});
+   var e3=null,partsEn=null;
+   var banked=(!isUnit&&COMBINE_BANK[cur])?bankCombine(cur,upto):null;
+   if(isUnit){
+    for(var bi=list.length-1;bi>=0&&!banked;bi--){if(COMBINE_BANK[list[bi]])banked=bankCombine(list[bi],upto)}
+   }
+   if(banked&&!used[norm(banked.es)]){e3=banked;partsEn=banked.partsEn;used[norm(banked.es)]=1}
+   if(!e3){
+    var joinable=function(e){return !!combineSplit(e)&&!!englishParts(e.en)};
+    e3=take(isUnit?[curSh,earSh,allSh]:[curSh],joinable);
+    if(!e3){
+     var cands=allEx.filter(function(e){return joinable(e)&&!used[norm(e.es)]});
+     if(cands.length){
+      cands.sort(function(a,b){return b.track-a.track});
+      var near=cands.filter(function(e){return e.track===cands[0].track});
+      e3=near[cur%near.length];used[norm(e3.es)]=1;
+     }
+    }
+    if(e3)partsEn=englishParts(e3.en);
+   }
    if(!e3){var e3b=take([curSh,allSh],multi);if(e3b){pushBuild(e3b);continue}if(!pushSay(false))break;continue}
-   out.push({id:"q"+out.length+"_combine",type:"combine",chip:"Combine into one sentence",prompt:cleanEn(e3.en),parts:combineSplit(e3),
+   out.push({id:"q"+out.length+"_combine",type:"combine",chip:"Combine into one sentence",prompt:cleanEn(e3.en),parts:combineSplit(e3),partsEn:partsEn,
     answer:e3.es,es:e3.es,en:e3.en,track:e3.track,tiles:makeTiles(e3.es,upto,null,seed+out.length)});
   }else if(type==="create"){
    var lessonForPieces=isUnit?list[(list.length-1-(ci++))%list.length]:cur;
@@ -388,6 +548,19 @@ function buildExercises(ns,count,seedBase){
  return out;
 }
 
+/* Subject pronouns are usually left out in Spanish, so "No quiero cancelar" and
+   "Yo no quiero cancelar" are both right. él/ellos only count when written with the accent,
+   so the article "el" is never treated as a subject. */
+var SUBJECT_PRONOUNS={"yo":1,"tú":1,"él":1,"ella":1,"usted":1,"nosotros":1,"nosotras":1,"ellos":1,"ellas":1,"ustedes":1};
+function sameWithoutSubject(gotWords,wantWords){
+ var g=gotWords.map(function(w){return w.toLowerCase()}),w=wantWords.map(function(x){return x.toLowerCase()});
+ if(g.length===w.length||!g.length||!w.length)return false;
+ var longer=g.length>w.length?g:w,shorter=g.length>w.length?w:g;
+ if(longer.length!==shorter.length+1||!SUBJECT_PRONOUNS[longer[0]])return false;
+ var strip=function(x){return x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")};
+ return strip(longer.slice(1).join(" "))===strip(shorter.join(" "));
+}
+
 /* Generic production session renderer. opts: {title, retryWrong, onDone(stats), intro} */
 function renderQuiz(container,exercises,opts){
  opts=opts||{};
@@ -396,6 +569,7 @@ function renderQuiz(container,exercises,opts){
  function finish(){
   var keys=Object.keys(firstTry);
   var correct=keys.filter(function(k){return firstTry[k]}).length;
+  if(opts.onDone&&opts.skipDoneScreen){opts.onDone({correct:correct,total:keys.length,pct:keys.length?Math.round(correct/keys.length*100):100});return}
   container.innerHTML="<div class=\"deck-done\"><div class=\"big\">"+esc(opts.doneTitle||"Done ✓")+"</div>"+
    "<p class=\"meta\">"+correct+" / "+keys.length+" right first try.</p>"+
    "<div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" data-qact=\"done\">"+esc(opts.doneLabel||"Continue")+" →</button>"+
@@ -412,6 +586,7 @@ function renderQuiz(container,exercises,opts){
  function continueBtn(nx){
   nx.innerHTML="<button class=\"continue-btn\" id=\"qContinue\">Continue →</button>";
   $("qContinue").onclick=draw;
+  try{var nb=$("qContinue");if(nb&&nb.scrollIntoView)nb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
  }
  function selfGrade(nx,fb,ex,question){
   fb.innerHTML=esc(question);
@@ -430,7 +605,7 @@ function renderQuiz(container,exercises,opts){
   if(!queue.length){finish();return}
   var ex=queue[0];
   var head="<div class=\"flash-progress\"><i style=\"width:"+pctDone()+"%\"></i></div>"+
-   "<div class=\"flash-head\"><span>"+esc(opts.title||"Practice")+"</span><span>"+(total-queue.length+1)+" / "+total+"</span></div>";
+   "<div class=\"flash-head\"><span>"+esc(opts.title||"Practice")+"</span><span>"+Math.min(total,Object.keys(firstTry).length+1)+" / "+total+((ex.id in firstTry)?" · retry":"")+"</span></div>";
   var intro=(!introShown&&opts.intro)?"<p class=\"practice-intro\">"+opts.intro+"</p>":"";
   introShown=true;
   var body="";
@@ -440,10 +615,15 @@ function renderQuiz(container,exercises,opts){
     "<div class=\"row\"><button class=\"btn primary\" id=\"qReveal\">"+(ex.type==="recall"?"I answered — show the idea":"I said it — check with tiles")+"</button><span id=\"micSlot\"></span></div>"+
     "<div id=\"micOut\" class=\"meta\"></div><div id=\"qAnswer\"></div>";
   }else if(ex.type==="build"||ex.type==="combine"){
-   body="<div class=\"q-prompt"+(ex.prompt.length<40?" big":"")+"\" lang=\"en\">"+esc(ex.prompt)+"</div>"+
-    
-    "<p class=\"q-help\">"+(ex.type==="combine"?"Join them into <b>one</b> Spanish sentence. ":"")+"Tap the words in order. Tap a placed word to take it back. Some tiles are extra.</p>"+
-    "<div class=\"tile-answer\" id=\"tileAnswer\" aria-label=\"Your sentence\" lang=\"es\"></div>"+
+   if(ex.type==="combine"&&ex.partsEn&&ex.partsEn.length>=2){
+    body="<div class=\"pieces combine-parts\" lang=\"en\">"+ex.partsEn.map(function(p,i){
+      return (i?"<span class=\"combine-plus\" aria-hidden=\"true\">+</span>":"")+"<span class=\"piece cue idea\"><small>Idea "+(i+1)+"</small><b>"+esc(p)+"</b></span>"}).join("")+"</div>"+
+     "<p class=\"q-help\">Join these two ideas into <b>one</b> Spanish sentence. Tap the words in order. Tap a placed word to take it back. Some tiles are extra.</p>"
+   }else{
+    body="<div class=\"q-prompt"+(ex.prompt.length<40?" big":"")+"\" lang=\"en\">"+esc(ex.prompt)+"</div>"+
+     "<p class=\"q-help\">Tap the words in order. Tap a placed word to take it back. Some tiles are extra.</p>"
+   }
+   body+="<div class=\"tile-answer\" id=\"tileAnswer\" aria-label=\"Your sentence\" lang=\"es\"></div>"+
     "<div class=\"tile-bank\" id=\"tileBank\" lang=\"es\"></div>"+
     "<div class=\"row\"><button class=\"btn primary\" id=\"tileCheck\" disabled>Check</button><button class=\"btn\" id=\"tileClear\">Clear</button></div>";
   }else if(ex.type==="create"){
@@ -515,22 +695,35 @@ function renderQuiz(container,exercises,opts){
   $("tileCheck").onclick=function(){
    if(checked||!placed.length)return;checked=true;
    var got=placed.map(function(t){return norm(t.w)}).join(sep),want=letters?norm(cleanWord(ex.es)).replace(/ /g,""):toks(ex.es).map(norm).join(" ");
-   var right=got===want;
+   var right=got===want,accentNote="";
+   if(!letters&&!right&&sameWithoutSubject(placed.map(function(t){return t.w}),toks(ex.es)))right=true;
+   var strip=function(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()};
    if(letters&&!right){ /* accents: accept the right letters with a missing accent, but say so */
-    var strip=function(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")};
-    if(strip(placed.map(function(t){return t.w.toLowerCase()}).join(""))===strip(cleanWord(ex.es).toLowerCase()))right=true;
+    if(strip(placed.map(function(t){return t.w}).join(""))===strip(cleanWord(ex.es))){right=true;
+     accentNote=" Check the accent: it is written <b lang=\"es\">"+esc(cleanWord(ex.es))+"</b>, not <b lang=\"es\">"+esc(placed.map(function(t){return t.w}).join(""))+"</b>."}
+   }else if(!letters&&right){
+    var gw=placed.map(function(t){return t.w.toLowerCase()}).join(" "),ww=toks(ex.es).join(" ");
+    if(gw!==ww.toLowerCase()&&strip(gw)===strip(ww))accentNote=" Check the accents: it is written <b lang=\"es\">"+esc(ex.es)+"</b>.";
+    else if(strip(gw)!==strip(ww)){
+     /* subject pronoun dropped or added: compare accents on the shared words */
+     var a1=gw.split(" "),b1=ww.toLowerCase().split(" ");
+     if(a1.length!==b1.length){var sa=a1.length>b1.length?a1.slice(1):a1,sb=a1.length>b1.length?b1:b1.slice(1);
+      if(sa.join(" ")!==sb.join(" ")&&strip(sa.join(" "))===strip(sb.join(" ")))accentNote=" Check the accents: it is written <b lang=\"es\">"+esc(ex.es)+"</b>."}
+    }
    }
    $$(".tile",ans).forEach(function(b){b.disabled=true});
    $$(".tile",bk).forEach(function(b){b.disabled=true});
    $("tileCheck").disabled=true;$("tileClear").disabled=true;
    ans.classList.add(right?"right":"wrong");
    fb.className="feedback "+(right?"ok":"bad");
-   if(right){fb.innerHTML="✓ Correct! <span lang=\"es\">"+esc(ex.es)+"</span> <button class=\"speak-btn\" data-hear=\""+esc(ex.es)+"\">▶ Hear it</button>";bindHear(fb);speakSpanish(ex.es)}
+   if(right){fb.innerHTML=(accentNote?"✓ Right letters, but the accent is missing.":"✓ Correct!")+" <span lang=\"es\">"+esc(ex.es)+"</span> <button class=\"speak-btn\" data-hear=\""+esc(ex.es)+"\">▶ Hear it</button>"+(accentNote?"<br>"+accentNote:"");
+    if(accentNote)fb.className="feedback ok accent-note";
+    bindHear(fb);speakSpanish(ex.es)}
    else{
     /* point at the first word that differs */
     var g=placed.map(function(t){return norm(t.w)}),wt=toks(ex.es),at=0;
     while(at<g.length&&at<wt.length&&g[at]===norm(wt[at]))at++;
-    fb.innerHTML="✕ Not quite."+(letters?" You built “"+esc(placed.map(function(t){return t.w}).join(""))+"”.":(at<placed.length?" Your word "+(at+1)+" was “"+esc(placed[at].w)+"”.":""))+"<br>The sentence is: <b lang=\"es\">"+esc(ex.es)+"</b> <button class=\"speak-btn\" data-hear=\""+esc(ex.es)+"\">▶ Hear it</button>";
+    fb.innerHTML="✕ Not quite."+(letters?" You built “"+esc(placed.map(function(t){return t.w}).join(""))+"”.":(at<placed.length?" Your word "+(at+1)+" was “"+esc(placed[at].w)+"”.":""))+"<br>"+(letters?"The word is: ":"The sentence is: ")+"<b lang=\"es\">"+esc(ex.es)+"</b> <button class=\"speak-btn\" data-hear=\""+esc(ex.es)+"\">▶ Hear it</button>";
     bindHear(fb);speakSpanish(ex.es);
    }
    record(ex,right);
@@ -605,7 +798,7 @@ var PRACTICE_INTRO="Here you <b>produce</b> Spanish: say how to say things, buil
 function initPractice(n){
  var box=$("practiceBox");
  var exs=buildExercises(n,10,n); /* production: say it, build it, combine, create, fix — no typing */
- renderQuiz(box,exs,{title:"Lesson "+n+" practice",retryWrong:true,doneTitle:"Practice done ✓",doneLabel:"See result",intro:n===1?"Lesson 1 is about <b>how</b> to learn. Answer each question out loud in your own words, then check the idea.":PRACTICE_INTRO,
+ renderQuiz(box,exs,{title:"Lesson "+n+" practice",retryWrong:true,doneTitle:"Practice done ✓",doneLabel:"See result",skipDoneScreen:true,intro:n===1?"Lesson 1 is about <b>how</b> to learn. Answer each question out loud in your own words, then check the idea.":PRACTICE_INTRO,
   onDone:function(st){
    var passed=st.pct>=PRACTICE_PASS;
    if(!passed){
@@ -635,7 +828,7 @@ function renderFinish(n){
  var wordBit=concepts===items.length?(items.length+" study tips"):(items.length+" cards");
  var rules=(RULES[n]||[]).length;
  var heard=!!(db.progress[n]&&(db.progress[n].heard||db.progress[n].pos>8));
- var listenBit=heard?"listening done":"audio not played yet — listen when you can";
+ var listenBit=heard?"listening done":"Listen: audio not played yet — listen when you can";
  var nextHtml=n<90?"<button class=\"btn primary\" id=\"finNext\">Next lesson "+(n+1)+" →</button>":
   "<button class=\"btn primary\" id=\"finNext\">Back to path ★</button>";
  $("finishBox").innerHTML="<div class=\"card deck-done\"><div class=\"big\">Lesson "+n+" complete ✓</div>"+
@@ -657,7 +850,7 @@ function openUnitTest(ui){
  var exs=buildExercises(ns,10,100+ui);
  $("testBox").innerHTML="<p class=\"kicker\">Unit "+(ui+1)+" test · "+u.cefr+"</p><h1 style=\"font-size:24px;margin:2px 0 4px\">"+esc(u.title)+"</h1>"+
   "<p class=\"meta\">10 exercises from lessons "+u.from+"–"+u.to+": say it, build it, combine and create. Get 7+ to pass — no pressure, retry anytime.</p><div id=\"testQuiz\"></div>";
- renderQuiz($("testQuiz"),exs,{title:"Unit "+(ui+1)+" test",retryWrong:false,doneTitle:"Test finished",doneLabel:"See result",intro:PRACTICE_INTRO,
+ renderQuiz($("testQuiz"),exs,{title:"Unit "+(ui+1)+" test",retryWrong:false,doneTitle:"Test finished",doneLabel:"See result",skipDoneScreen:true,intro:PRACTICE_INTRO,
   onDone:function(st){
    var passed=st.pct>=70;
    if(passed&&!db.XP.unitPassed[ui]){db.XP.unitPassed[ui]=todayStr();saveXP();award("unittest"+ui,50,"Unit "+(ui+1)+" test passed")}

@@ -99,5 +99,5 @@ export function lessonName(n) {
 }
 
 export function lessonTitle(n) {
-  return "Track " + n + " — " + lessonName(n);
+  return "Lesson " + n + " — " + lessonName(n);
 }
