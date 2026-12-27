@@ -1,0 +1,68 @@
+# Español B1 — Complete Spanish Course (A1 → B1)
+
+A Duolingo-style learning app built around the 90 **Language Transfer**
+audio lessons: listen with word-by-word synced transcripts, learn the
+rules in writing, spaced-repetition flashcards, recognition practice
+(no typing/writing drills — listen, read, choose), unit tests, a verb
+conjugation trainer, themed vocabulary and graded readings A1→B1.
+
+Audio & transcripts © Language Transfer
+(https://www.languagetransfer.org) — a free course.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://127.0.0.1:5173
+npm run build      # production build in dist/
+npm run preview    # serve the build on http://127.0.0.1:4173
+```
+
+Lessons are a 5-step loop — Listen → Learn → Words → Practice → Finish.
+**Pause & Try** (on by default) pauses right after the teacher finishes
+each prompt and pops up a *"Your turn — pronounce it!"* card: say your
+answer out loud, then tap **"I said it — play to check"**. Upcoming
+transcript lines stay blurred until you check. Tap any dotted-underlined
+Spanish word for its meaning card. Path nodes ahead of you are greyed,
+gold ✓ means done, and a ring + "You stopped here" label marks your last
+lesson; **Skip to next lesson** buttons jump ahead anytime.
+
+## Offline media (premade, gitignored)
+
+Track audio and voice clips are generated locally, not committed:
+
+```bash
+cp .env.example .env.local   # add your DEEPGRAM_API_KEY (never commit it)
+npm run audio                # all 90 LT tracks -> public/audio/track-NN.mp3 (48 kbps)
+npm run tts                  # every word/sentence -> public/tts/*.m4a (AAC 48 kbps)
+```
+
+**Rule: after any content update, re-run `npm run tts`** (and `npm run audio`
+if tracks change) — generators are resumable and only create missing clips.
+
+TTS voice: Deepgram **Flux** `flux-eduardo-es` → chosen final voice
+**Ernesto** (`flux-ernesto-es`, expressivity 2), generated as lossless WAV
+and transcoded to tiny AAC 48k files (~2,435 clips, ~30 MB).
+`src/data/tts-manifest.json` maps each text to its clip; the app falls
+back to the browser voice for anything missing. The production build
+registers a service worker (`public/sw.js`) so the shell and media
+(range/seek requests included) work fully offline.
+
+## Structure
+
+- `index.html` — app shell (all views)
+- `src/main.js` — boot, navigation wiring, deep links (`?go=lesson&n=2&step=practice`)
+- `src/router.js` — view switching
+- `src/lib/` — utils, shared state, progress/XP/flashcard store, TTS, conjugation engine
+- `src/data/` — `course-data.js` (LT tracks/transcripts/rules/vocab JSON) + authored `content.js` (units, themes, readings)
+- `src/services/player.js` — audio streaming/offline cache (IndexedDB) + transcript sync
+- `src/features/` — path, lesson, study (flashcards/practice/tests), grammar, flashcards home, reading, progress
+- `src/styles/main.css` — all styling (light + dark)
+
+## Data
+
+`src/data/*.json` was extracted from the original single-file site
+(`npm run extract-data [path]`) and is committed in-project, so the app
+needs no backend. Progress lives in `localStorage` under the same keys
+as the single-file version (`cs-progress`, `esb1-*`), so progress and
+downloaded tracks carry over when the build is served from the same origin.

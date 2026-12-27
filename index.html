@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#58cc02">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇪🇸</text></svg>">
+<title>Español B1 — Complete Spanish Course (A1 → B1)</title>
+
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Español <span>B1</span></div>
+  <div class="topstats">
+    <span class="chip-stat" id="xpChip" title="Experience points">★ 0 XP</span>
+    <span class="chip-stat" id="streakChip" title="Days studied">● 0</span>
+    <span class="chip-stat due" id="dueChip" title="Flashcards due">▦ 0 due</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ PATH (home) ============ -->
+<section id="view-path" class="view">
+  <h1>Your path to B1</h1>
+  <p class="sub">90 Language Transfer lessons, in order — each one is a step:
+  <b>Listen → Learn → Words → Practice</b>. Finish all 90 + the unit tests,
+  grammar trainer and readings and you cover A1 → B1.</p>
+  <div id="cefrWrap"></div>
+  <div id="todayCard"></div>
+  <div id="units"></div>
+  <p class="note">Audio &amp; transcripts © Language Transfer
+  (<a href="https://www.languagetransfer.org">languagetransfer.org</a>), a free course.
+  Tap a lesson node to start. A gold node is that unit's test.</p>
+</section>
+
+<!-- ============ LESSON ============ -->
+<section id="view-lesson" class="view hidden">
+  <button class="back" id="lessonBack">← Path</button>
+  <div id="lessonHead"></div>
+  <nav class="stepper" id="stepper" aria-label="Lesson steps"></nav>
+  <div class="stepbar"><i id="stepBarFill"></i></div>
+
+  <div id="step-listen" class="steppane">
+    <div class="player card">
+      <div class="seekrow"><span id="tCur">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+        <span id="tDur">0:00</span></div>
+      <div class="prow">
+        <button class="pbtn" id="btnBack10" aria-label="Back 10 seconds">↺10</button>
+        <button class="pbtn big" id="btnPlay" aria-label="Play or pause">▶</button>
+        <button class="pbtn" id="btnFwd10" aria-label="Forward 10 seconds">10↻</button>
+        <button class="pbtn" id="btnSpeed">1×</button>
+      </div>
+      <div class="prow small">
+        <button class="btn" id="btnTryMode" aria-pressed="true">❚❚ Pause &amp; Try</button>
+        <button class="btn" id="btnLoopSeg" aria-pressed="false">⟳ Repeat line</button>
+        <button class="btn" id="btnHideText" aria-pressed="false">Hide text</button>
+        <button class="btn" id="btnDownload">Download offline</button>
+      </div>
+      <p class="hint" id="audioHint">Pause &amp; Try is on: the track pauses before each answer — build it yourself out loud, then tap Play to check. Tap any dotted-underlined Spanish word for its meaning.</p>
+
+    </div>
+    <div id="transcript"></div>
+    <button class="continue-btn" id="btnToLearn">Continue: Learn the rules →</button>
+    <button class="btn btn-skiplesson" style="width:100%;margin-top:10px">Skip to next lesson →</button>
+  </div>
+
+  <div id="step-learn" class="steppane hidden">
+    <div id="learnBody"></div>
+    <button class="continue-btn" id="btnToWords">Continue: Word flashcards →</button>
+    <button class="btn btn-skiplesson" style="width:100%;margin-top:10px">Skip to next lesson →</button>
+  </div>
+
+  <div id="step-words" class="steppane hidden">
+    <p class="tap-note">Tap the card to flip it. Say the Spanish out loud first.
+    <b>Got it</b> schedules it for review in 1 → 3 → 7 → 14 → 30 days.</p>
+    <div id="lessonFlash"></div>
+    <button class="continue-btn" id="btnToPractice">Continue: Practice →</button>
+    <button class="btn btn-skiplesson" style="width:100%;margin-top:10px">Skip to next lesson →</button>
+  </div>
+
+  <div id="step-practice" class="steppane hidden">
+    <div id="practiceBox"></div>
+  </div>
+
+  <div id="step-finish" class="steppane hidden">
+    <div id="finishBox"></div>
+  </div>
+</section>
+
+<!-- ============ UNIT TEST ============ -->
+<section id="view-test" class="view hidden">
+  <button class="back" id="testBack">← Path</button>
+  <div id="testBox"></div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section id="view-flash" class="view hidden">
+  <h1>Flashcards</h1>
+  <p class="sub">Words from your lessons, scheduled automatically so you
+  don't forget them. Plus themed word lists (food, travel, family…) that
+  Language Transfer doesn't cover.</p>
+  <div class="card">
+    <h2>Study session</h2>
+    <div class="meta" id="flashDueInfo"></div>
+    <div class="row"><button class="btn primary" id="btnStudyDue">Study due + new words</button></div>
+    <div id="flashMain"></div>
+  </div>
+  <div class="card">
+    <h2>Themed vocabulary</h2>
+    <p class="meta">Everyday words for real life, with an example sentence.</p>
+    <div class="chiprow" id="themeChips"></div>
+    <div id="themeBox"></div>
+  </div>
+  <div class="card">
+    <h2>Browse all words</h2>
+    <input class="search" id="vocabSearch" type="search" placeholder="Search Spanish or English…">
+    <div id="vocabList"></div>
+  </div>
+</section>
+
+<!-- ============ GRAMMAR ============ -->
+<section id="view-grammar" class="view hidden">
+  <h1>Grammar trainer</h1>
+  <p class="sub">The verb drills Kwiziq gives you — conjugations, generated
+  correctly for every regular verb, plus the common irregulars.</p>
+  <div class="card">
+    <div class="grid2">
+      <label>Tense
+        <select id="tenseSel">
+          <option value="present">Present</option>
+          <option value="preterite">Preterite (past)</option>
+          <option value="imperfect">Imperfect (past habit)</option>
+          <option value="future">Future</option>
+          <option value="conditional">Conditional (would)</option>
+          <option value="subjunctive">Present subjunctive</option>
+        </select></label>
+      <label>Verb
+        <select id="verbSel"><option value="">Random</option></select></label>
+    </div>
+    <div class="conj-prompt" id="conjPrompt">Press “New question”</div>
+    <p class="hint" style="text-align:center;margin-top:0">Choose the correct form — no typing.</p>
+    <div class="opts" id="conjOpts"></div>
+    <div class="row">
+      <button class="btn" id="conjNew">New question</button>
+    </div>
+    <div id="conjFeedback" class="feedback"></div>
+    <div class="meta" id="conjScore"></div>
+    <button class="btn" id="conjTableBtn">Show full conjugation</button>
+    <div id="conjTable"></div>
+  </div>
+
+  <h2 class="sec">Grammar you need for B1</h2>
+  <details class="ref"><summary>Ser vs Estar — the two “to be”s</summary>
+    <p><b>Ser</b> = identity, origin, description, time: <i> Soy de Egipto. Es importante.</i>
+    <b>Estar</b> = state, place, how you feel now: <i> Estoy cansado. Está aquí.</i>
+    Rule of thumb: if it can change, estar; if it defines what something <i>is</i>, ser.</p></details>
+  <details class="ref"><summary>Por vs Para — the two “for”s</summary>
+    <p><b>Para</b>: destination/recipient, purpose, “in order to”, deadline: <i>Esto es para ti. Salgo para trabajar.</i><br>
+    <b>Por</b>: cause, exchange, through/around a place, “per”: <i>Gracias por venir. Lo compré por diez euros.</i>
+    <i>Por qué</i> = why, <i>porque</i> = because.</p></details>
+  <details class="ref"><summary>Preterite vs Imperfect</summary>
+    <p><b>Preterite</b>: completed past events with an end — <i>Ayer comí pizza.</i>
+    <b>Imperfect</b>: habits, background, ongoing past — <i>Cuando era niño, jugaba mucho.</i>
+    Short interrupting action in preterite, scene around it in imperfect:
+    <i>Caminaba por la calle cuando sonó el teléfono.</i></p></details>
+  <details class="ref"><summary>Present subjunctive — wishes &amp; recommendations</summary>
+    <p>After <i>quiero que, espero que, es importante que, prefiero que, ojalá</i> (+ person):
+    <i>Quiero que vengas. Espero que tengas suerte.</i> Use the “yo form” stem with opposite endings
+    (<i>hablar → hable</i>, <i>comer → coma</i>). Also after <i>cuando</i> for future events:
+    <i>Cuando llegue, te llamo.</i></p></details>
+  <details class="ref"><summary>Gustar — “it pleases me”</summary>
+    <p>The thing liked is the subject: <i>Me gusta el café / Me gustan los libros.</i>
+    <i>Le gusta</i> = he/she/usted likes, <i>les gusta</i> = they like. Same pattern: interesar, parecer, encantar.</p></details>
+  <details class="ref"><summary>Object pronouns — lo, la, le</summary>
+    <p><i>Lo/la</i> = it/him/her (direct): <i>Lo veo mañana.</i> <i>Le/les</i> = to him/her/them (indirect): <i>Le doy el libro.</i>
+    They go <b>before</b> a conjugated verb, or attached to an infinitive/gerund/command:
+    <i>Quiero verlo. Estoy leyéndolo. Dímelo.</i></p></details>
+  <details class="ref"><summary>Commands (tú)</summary>
+    <p>Affirmative tú command = <i>él</i> form: <i>habla, come, escribe</i>. Irregulars:
+    <i>haz, pon, sal, ven, ten, sé, ve, di</i>. Negative commands use subjunctive:
+    <i>no hables, no comas</i>. Attach pronouns in affirmatives: <i>hazlo, dímelo</i>.</p></details>
+  <details class="ref"><summary>Future &amp; conditional</summary>
+    <p><b>Going to</b>: <i>voy a + infinitive</i> (everyday future). <b>Will</b>: infinitive + <i>-é, -ás, -á, -emos, -éis, -án</i>:
+    <i>mañana hablaré</i>. <b>Would</b>: infinitive + <i>-ía, -ías, -ía, -íamos, -íais, -ían</i>: <i>me gustaría ir</i>.</p></details>
+  <details class="ref"><summary>Comparisons</summary>
+    <p><i>más … que</i> (more … than), <i>menos … que</i>, <i>tan … como</i> (as … as):
+    <i>Este libro es más interesante que ese.</i> Irregulars: <i>bueno → mejor, malo → peor, grande → mayor, pequeño → menor</i>.</p></details>
+</section>
+
+<!-- ============ READING ============ -->
+<section id="view-reading" class="view hidden">
+  <div id="readingListWrap">
+    <h1>Reading</h1>
+    <p class="sub">Short texts that grow with you, A1 → B1. Tap any sentence to hear it, then answer the questions.</p>
+    <div id="readingList"></div>
+  </div>
+  <div id="readingOpen" class="hidden">
+    <button class="back" id="readingBack">← All texts</button>
+    <div id="readingBody"></div>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section id="view-progress" class="view hidden">
+  <h1>Progress</h1>
+  <div id="progressBody"></div>
+  <div class="card">
+    <h2>Backup your progress</h2>
+    <p class="meta">Progress lives in this browser on this phone. Export it before clearing browser data, then paste it back here to restore.</p>
+    <textarea id="ioBox" rows="4" placeholder="Exported progress appears here…"></textarea>
+    <div class="row">
+      <button class="btn" id="btnExport">Export</button>
+      <button class="btn" id="btnImport">Import</button>
+      <button class="btn danger" id="btnReset">Reset everything</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottomnav" aria-label="Main">
+  <button class="navtab" data-nav="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="19" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="5" r="2"/></svg>Path</button>
+  <button class="navtab" data-nav="flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/></svg>Words</button>
+  <button class="navtab" data-nav="grammar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Grammar</button>
+  <button class="navtab" data-nav="reading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>Reading</button>
+  <button class="navtab" data-nav="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><path d="M6 20v-6M11 20V9M16 20v-9M21 20V4"/></svg>Progress</button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="tryPop" class="trypop-back hidden" role="dialog" aria-modal="true" aria-label="Your turn to pronounce">
+  <div class="trypop-card">
+    <div class="mic-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></div>
+    <div class="try-title">Your turn — pronounce it!</div>
+    <p class="try-prompt-label">The teacher just asked</p>
+    <p id="tryPrompt" class="try-prompt"></p>
+    <p class="try-hint">Say your answer out loud in Spanish first — the next line stays hidden until you check it. That's how the words stick.</p>
+    <button class="continue-btn" id="tryPopContinue" style="margin-top:14px">I said it — play to check ▶</button>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <button class="btn" id="tryPopRepeat">↺ Hear prompt again</button>
+      <button class="btn" id="tryPopSkip">Skip this one</button>
+    </div>
+    <button id="tryPopOff" class="try-off">Turn off Pause &amp; Try</button>
+  </div>
+</div>
+<div id="wordPop" class="wordpop hidden" role="dialog" aria-label="Word help">
+  <div class="wp-head"><span id="wpWord" class="wp-word" lang="es"></span><button id="wpClose" class="wp-x" aria-label="Close word help">×</button></div>
+  <div id="wpMeaning" class="wp-meaning"></div>
+  <div id="wpMeta" class="meta"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="speak-btn" id="wpHear">▶ Hear word</button>
+    <button class="btn" id="wpFromHere">▶ Hear from here</button>
+  </div>
+  <p class="hint" style="margin:8px 0 0">Spanish words are dotted-underlined in the transcript. Tap one anytime for its meaning.</p>
+</div>
+<audio id="audio" preload="metadata"></audio>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

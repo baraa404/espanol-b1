@@ -1,0 +1,13 @@
+{
+  "name": "Español B1 — Complete Spanish Course",
+  "short_name": "Español B1",
+  "description": "A1 to B1 Spanish: 90 Language Transfer lessons, flashcards, grammar trainer and graded readings. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1824",
+  "theme_color": "#58cc02",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

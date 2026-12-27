@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+# premade offline media (regenerate with the scripts in scripts/)
+public/audio/
+public/tts/
+scripts/out/
+.agents/

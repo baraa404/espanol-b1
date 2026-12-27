@@ -1,0 +1,138 @@
+import {unitOf, UNITS} from "../data/content.js";
+import {DATA, RULES, TRACKS} from "../data/course-data.js";
+import {initLessonFlash, initPractice, lessonVocab, lookupSpanish, renderFinish} from "./study.js";
+import {state} from "../lib/state.js";
+import {award, flag, setFlag, setLastLesson, touchDay} from "../lib/store.js";
+import {bindSay, speakSpanish} from "../lib/tts.js";
+import {$, $$, esc, fmt, toast} from "../lib/utils.js";
+import {showView} from "../router.js";
+import {downloadTrack, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI} from "../services/player.js";
+/* ---------- LESSON SHELL ---------- */
+var STEPS=[["listen","Listen"],["learn","Learn"],["words","Words"],["practice","Practice"],["finish","Finish"]];
+function openLesson(n){
+ state.track=n;state.stepInit={};state.lessonXP=0;touchDay();setLastLesson(n);
+ var t=TRACKS[n-1],u=UNITS[unitOf(n)];
+ $("lessonHead").innerHTML="<p class=\"kicker\">Unit "+(unitOf(n)+1)+" · "+u.cefr+" · Lesson "+n+" of 90</p><h1>"+esc(t.title)+"</h1>"+
+  "<p class=\"meta\">"+fmt(t.dur)+" of audio · "+(lessonVocab(n).length)+" words · "+((RULES[n]||[]).length)+" rules</p>";
+ $$(".btn-skiplesson").forEach(function(b){b.textContent=n<90?("Skip to lesson "+(n+1)+" →"):"Back to path"});
+ renderStepper();
+ showView("lesson");
+ loadTrackAudio(n,true);
+ renderTranscript(n);
+ var f=flag(n);
+ var first=!f.listen?"listen":!f.learn?"learn":!f.words?"words":!f.practice?"practice":"finish";
+ goStep(first,true);
+}
+function renderStepper(){
+ var f=flag(state.track),html="";
+ STEPS.forEach(function(s,i){
+  var done=f[s[0]],on=s[0]===state.step;
+  html+="<button data-step=\""+s[0]+"\" class=\""+(on?"on":done?"done":"")+"\">"+(done&&!on?"✓ ":"")+(i+1)+". "+s[1]+"</button>"});
+ $("stepper").innerHTML=html;
+ $$("#stepper button").forEach(function(b){b.onclick=function(){goStep(b.dataset.step)}});
+ var idx=STEPS.findIndex(function(s){return s[0]===state.step});
+ $("stepBarFill").style.width=((idx+1)/STEPS.length*100)+"%";
+}
+function goStep(step,skipAward){
+ state.step=step;
+ STEPS.forEach(function(s){$("step-"+s[0]).classList.toggle("hidden",s[0]!==step)});
+ renderStepper();
+ if(step!=="listen"){hideWordPop();hideTryBar()}
+ if(step!=="listen"&&state.audio)state.audio.pause();
+ if(step==="learn"&&!state.stepInit.learn){renderLearn(state.track);state.stepInit.learn=1}
+ if(step==="words"&&!state.stepInit.words){initLessonFlash(state.track);state.stepInit.words=1}
+ if(step==="practice"&&!state.stepInit.practice){initPractice(state.track);state.stepInit.practice=1}
+ if(step==="finish"&&!state.stepInit.finish){renderFinish(state.track);state.stepInit.finish=1}
+ window.scrollTo(0,0);
+ updatePlayerUI();
+}
+
+function hideWordPop(){var p=$("wordPop");if(p)p.classList.add("hidden")}
+function hideTryBar(){var tb=$("tryPop");if(tb)tb.classList.add("hidden")}
+function openWordPop(item,word){
+ var pop=$("wordPop");if(!pop)return;
+ $("wpWord").textContent=word||"";
+ $("wpMeaning").textContent=item?item.back:"No saved meaning yet — listen for how the teacher uses it in this line.";
+ $("wpMeta").textContent=item?((item.kind||"word")+(item.track?" · Lesson "+item.track:"")+(item.note?" · "+item.note:"")):"";
+ $("wpHear").style.display=(item&&item.es)?"":"none";
+ pop.classList.remove("hidden");
+}
+function bindLessonEvents(){
+ $("lessonBack").onclick=function(){hideWordPop();hideTryBar();showView("path")};
+ $("btnPlay").onclick=function(){
+  var tb=$("tryPop"),tryOpen=tb&&!tb.classList.contains("hidden");
+  if(tryOpen&&state.trySeg>=0)state.revealed[state.trySeg]=1;
+  hideTryBar();refreshUpcoming();
+  if(state.audio.paused)state.audio.play().catch(function(){toast("Tap Download offline first if playback fails")});else state.audio.pause();updatePlayerUI(true)};
+ $("btnTryMode").onclick=function(){state.tryMode=!state.tryMode;this.setAttribute("aria-pressed",state.tryMode?"true":"false");
+  document.body.classList.toggle("try-on",state.tryMode);
+  if(!state.tryMode)hideTryBar();refreshUpcoming();
+  toast(state.tryMode?"Pause & Try on — answer before you check":"Pause & Try off — free listening")};
+ function tryCheck(){
+  if(state.trySeg>=0)state.revealed[state.trySeg]=1;
+  hideTryBar();refreshUpcoming();
+  if(state.audio)state.audio.play().catch(function(){})}
+ function tryRepeat(){
+  var segs=DATA[state.track]||[],prev=(state.trySeg>=0)?segs[state.trySeg-1]:null;
+  if(state.trySeg>=0)delete state.tryHandled[state.trySeg];
+  hideTryBar();state.trySeg=-1;
+  if(prev){try{state.audio.currentTime=prev[2]+0.02}catch(e){}state.audio.play().catch(function(){})}}
+ $("tryPopContinue").onclick=tryCheck;
+ $("tryPopSkip").onclick=tryCheck;
+ $("tryPopRepeat").onclick=tryRepeat;
+ $("tryPop").addEventListener("click",function(e){if(e.target===$("tryPop"))tryCheck()});
+ $("tryPopOff").onclick=function(){
+  state.tryMode=false;
+  var b=$("btnTryMode");if(b)b.setAttribute("aria-pressed","false");
+  document.body.classList.toggle("try-on",false);
+  tryCheck();
+  toast("Pause & Try off — free listening") };
+ $("wpClose").onclick=hideWordPop;
+ $("wpHear").onclick=function(){if(state.pop&&state.pop.item&&state.pop.item.es)speakSpanish(state.pop.item.es)};
+ $("wpFromHere").onclick=function(){if(state.pop){try{state.audio.currentTime=state.pop.time+0.01}catch(e){}state.audio.play().catch(function(){})}hideWordPop()};
+ $("btnBack10").onclick=function(){try{state.audio.currentTime=Math.max(0,state.audio.currentTime-10)}catch(e){}};
+ $("btnFwd10").onclick=function(){try{state.audio.currentTime=Math.min(state.audio.duration||1e9,state.audio.currentTime+10)}catch(e){}};
+ $("btnSpeed").onclick=function(){state.speedIdx=(state.speedIdx+1)%state.speeds.length;state.audio.playbackRate=state.speeds[state.speedIdx];$("btnSpeed").textContent=state.speeds[state.speedIdx]+"×"};
+ $("btnLoopSeg").onclick=function(){state.loopSeg=(state.loopSeg>=0?-1:(state.curSeg>=0?state.curSeg:0));
+  this.setAttribute("aria-pressed",state.loopSeg>=0?"true":"false");
+  if(state.loopSeg>=0){var sg=DATA[state.track][state.loopSeg];try{state.audio.currentTime=sg[2]+0.02}catch(e){}state.audio.play().catch(function(){})}};
+ $("btnHideText").onclick=function(){var on=document.body.classList.toggle("hide-text");this.setAttribute("aria-pressed",on?"true":"false");this.textContent=on?"Show text":"Hide text"};
+ $("btnDownload").onclick=function(){downloadTrack(state.track)};
+ $("seek").addEventListener("input",function(){$("tCur").textContent=fmt(this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur))});
+ $("seek").addEventListener("change",function(){try{state.audio.currentTime=this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur)}catch(e){}updatePlayerUI(true)});
+ $("transcript").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("[data-loop]"))return;
+  var w=e.target.closest?e.target.closest(".w"):null;if(!w)return;
+  var gi=+w.dataset.i,segIdx=state.flat[gi]?state.flat[gi].seg:-1;
+  var segs=DATA[state.track]||[],seg=segs[segIdx],pos=gi-(state.segStart[segIdx]||0);
+  var item=(seg&&seg[4]&&seg[4][pos])?lookupSpanish(seg[4],pos):null;
+  state.pop={item:item,time:+w.dataset.t,word:(seg&&seg[4]&&seg[4][pos])?seg[4][pos][0]:w.textContent};
+  openWordPop(item,state.pop.word);});
+ $("btnToLearn").onclick=function(){setFlag(state.track,"listen");award("listen"+state.track,10,"Listening started");
+  if(state.audio)state.audio.pause();goStep("learn")};
+ $("btnToWords").onclick=function(){setFlag(state.track,"learn");award("learn"+state.track,10,"Rules learned");goStep("words")};
+ $("btnToPractice").onclick=function(){setFlag(state.track,"words");goStep("practice")};
+ $$(".btn-skiplesson").forEach(function(b){b.onclick=function(){
+  hideWordPop();hideTryBar();
+  if(state.track<90)openLesson(state.track+1);else showView("path")}});
+ state.audio.addEventListener("timeupdate",function(){updatePlayerUI()});
+ state.audio.addEventListener("play",function(){updatePlayerUI(true)});
+ state.audio.addEventListener("pause",function(){updatePlayerUI(true)});
+ state.audio.addEventListener("ended",function(){if(state.track){setFlag(state.track,"listen");updatePlayerUI(true)}});
+}
+
+/* ---------- LEARN (written rules) ---------- */
+function renderLearn(n){
+ var rs=RULES[n]||[],html="<h2 style=\"font-size:22px;margin:4px 0 6px\">What this lesson teaches</h2>"+
+  "<p class=\"tap-note\">Short rules from the audio — tap any example to hear it.</p>";
+ rs.forEach(function(r,i){
+  html+="<article class=\"rule\"><h3><span style=\"color:var(--faint);margin-right:8px\">"+(i+1)+"</span>"+esc(r.title)+"</h3>"+
+   "<p>"+esc(r.explanation||"")+"</p>";
+  (r.examples||[]).forEach(function(e){
+   html+="<button class=\"ex\" data-say=\""+esc(e.es)+"\" lang=\"es\"><span class=\"ex-es\">"+esc(e.es)+"</span><span class=\"ex-en\">"+esc(e.en)+"</span></button>"});
+  html+="</article>"});
+ $("learnBody").innerHTML=html;
+ bindSay($("learnBody"));
+}
+
+export {bindLessonEvents, goStep, openLesson, renderLearn, renderStepper};

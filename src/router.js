@@ -1,0 +1,23 @@
+import {renderFlashView} from "./features/flash.js";
+import {renderPath} from "./features/path.js";
+import {renderProgress} from "./features/progress.js";
+import {renderReadingList} from "./features/reading.js";
+import {state} from "./lib/state.js";
+import {db} from "./lib/store.js";
+import {$, $$} from "./lib/utils.js";
+var VIEWS={path:"view-path",lesson:"view-lesson",test:"view-test",flash:"view-flash",grammar:"view-grammar",reading:"view-reading",progress:"view-progress"};
+function showView(name){
+ if(state.audio)state.audio.pause();
+ if("speechSynthesis" in window)try{speechSynthesis.cancel()}catch(e){}
+ state.view=name;
+ for(var k in VIEWS)$(VIEWS[k]).classList.toggle("hidden",k!==name);
+ $$(".navtab").forEach(function(b){var on=b.dataset.nav===name||(name==="lesson"&&b.dataset.nav==="path")||(name==="test"&&b.dataset.nav==="path");
+  b.classList.toggle("active",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(name==="path")renderPath();
+ if(name==="reading")renderReadingList();
+ if(name==="flash")renderFlashView();
+ if(name==="progress")renderProgress();
+ window.scrollTo(0,0);
+}
+
+export {showView};

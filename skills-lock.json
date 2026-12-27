@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "speech-to-text": {
+      "commit": "e8074974d40b2681b244c590703706aff12c0492",
+      "computedHash": "5beefdd450403677d10539a803a3406851e6bd4bd95744e8e90030820d92f303",
+      "skillPath": "skills/speech-to-text/SKILL.md",
+      "source": "deepgram/skills",
+      "sourceType": "github"
+    },
+    "text-to-speech": {
+      "commit": "e8074974d40b2681b244c590703706aff12c0492",
+      "computedHash": "d9ff58977be2df8f92b34f57d74c1b3f075f23f89b784de4e4e6a15f3d4d24cb",
+      "skillPath": "skills/text-to-speech/SKILL.md",
+      "source": "deepgram/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

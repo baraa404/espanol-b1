@@ -1,0 +1,18 @@
+{
+  "name": "espanol-b1",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Complete Spanish A1->B1 course: Language Transfer tracks with a Duolingo-style path, flashcards, grammar trainer and graded readings. No typing exercises \u2014 listen, read, choose.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "extract-data": "node scripts/extract-data.mjs",
+    "tts": "node scripts/generate-tts.mjs",
+    "audio": "node scripts/download-audio.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
