@@ -9,12 +9,12 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇪🇸</text></svg>">
-<title>Español B1 — Complete Spanish Course (A1 → B1)</title>
+<title>Español B1 — Start from zero, A1 to B1</title>
 
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Español <span>B1</span></div>
+  <div class="brand">Español <span>B1</span><small>A1 → B1</small></div>
   <div class="topstats">
     <span class="chip-stat" id="xpChip" title="Experience points">★ 0 XP</span>
     <span class="chip-stat" id="streakChip" title="Days studied">● 0</span>
@@ -27,15 +27,15 @@
 <!-- ============ PATH (home) ============ -->
 <section id="view-path" class="view">
   <h1>Your path to B1</h1>
-  <p class="sub">90 Language Transfer lessons, in order — each one is a step:
-  <b>Listen → Learn → Words → Practice</b>. Finish all 90 + the unit tests,
-  grammar trainer and readings and you cover A1 → B1.</p>
+  <p class="sub">Start from zero. 90 Language Transfer lessons, in order. Each lesson has 5 steps:
+  <b>Listen → Learn → Words → Practice → Finish</b>. Later lessons stay locked until you finish the one before.
+  Words, grammar drills and readings unlock as you go.</p>
   <div id="cefrWrap"></div>
   <div id="todayCard"></div>
   <div id="units"></div>
   <p class="note">Audio &amp; transcripts © Language Transfer
   (<a href="https://www.languagetransfer.org">languagetransfer.org</a>), a free course.
-  Tap a lesson node to start. A gold node is that unit's test.</p>
+  Green is your current lesson, gold is done, grey is locked. A gold star is that unit's test, unlocked after all 10 lessons.</p>
 </section>
 
 <!-- ============ LESSON ============ -->
@@ -67,21 +67,18 @@
     </div>
     <div id="transcript"></div>
     <button class="continue-btn" id="btnToLearn">Continue: Learn the rules →</button>
-    <button class="btn btn-skiplesson" style="width:100%;margin-top:10px">Skip to next lesson →</button>
   </div>
 
   <div id="step-learn" class="steppane hidden">
     <div id="learnBody"></div>
     <button class="continue-btn" id="btnToWords">Continue: Word flashcards →</button>
-    <button class="btn btn-skiplesson" style="width:100%;margin-top:10px">Skip to next lesson →</button>
   </div>
 
   <div id="step-words" class="steppane hidden">
     <p class="tap-note">Tap the card to flip it. Say the Spanish out loud first.
-    <b>Got it</b> schedules it for review in 1 → 3 → 7 → 14 → 30 days.</p>
+    <b>Got it</b> schedules it for review in 1 → 3 → 7 → 14 → 30 days. Grade every card before practice.</p>
     <div id="lessonFlash"></div>
-    <button class="continue-btn" id="btnToPractice">Continue: Practice →</button>
-    <button class="btn btn-skiplesson" style="width:100%;margin-top:10px">Skip to next lesson →</button>
+    <button class="continue-btn" id="btnToPractice" disabled>Continue: Practice →</button>
   </div>
 
   <div id="step-practice" class="steppane hidden">
@@ -102,9 +99,8 @@
 <!-- ============ FLASHCARDS ============ -->
 <section id="view-flash" class="view hidden">
   <h1>Flashcards</h1>
-  <p class="sub">Words from your lessons, scheduled automatically so you
-  don't forget them. Plus themed word lists (food, travel, family…) that
-  Language Transfer doesn't cover.</p>
+  <p class="sub">Review words from lessons you have reached. New cards come from your current lesson first.
+  Themed lists (family, food, travel…) unlock as you move along the path. Use this tab between lessons, or when cards are due.</p>
   <div class="card">
     <h2>Study session</h2>
     <div class="meta" id="flashDueInfo"></div>
@@ -127,8 +123,9 @@
 <!-- ============ GRAMMAR ============ -->
 <section id="view-grammar" class="view hidden">
   <h1>Grammar trainer</h1>
-  <p class="sub">The verb drills Kwiziq gives you — conjugations, generated
-  correctly for every regular verb, plus the common irregulars.</p>
+  <p class="sub">Choose the correct verb form — no typing. Tenses unlock as you meet them on the path.
+  Come here after the matching lessons, not on day one.</p>
+  <p class="hint" id="grammarLockNote"></p>
   <div class="card">
     <div class="grid2">
       <label>Tense
@@ -156,39 +153,39 @@
   </div>
 
   <h2 class="sec">Grammar you need for B1</h2>
-  <details class="ref"><summary>Ser vs Estar — the two “to be”s</summary>
+  <details class="ref" data-unlock="29"><summary>Ser vs Estar — the two “to be”s</summary>
     <p><b>Ser</b> = identity, origin, description, time: <i> Soy de Egipto. Es importante.</i>
     <b>Estar</b> = state, place, how you feel now: <i> Estoy cansado. Está aquí.</i>
     Rule of thumb: if it can change, estar; if it defines what something <i>is</i>, ser.</p></details>
-  <details class="ref"><summary>Por vs Para — the two “for”s</summary>
+  <details class="ref" data-unlock="50"><summary>Por vs Para — the two “for”s</summary>
     <p><b>Para</b>: destination/recipient, purpose, “in order to”, deadline: <i>Esto es para ti. Salgo para trabajar.</i><br>
     <b>Por</b>: cause, exchange, through/around a place, “per”: <i>Gracias por venir. Lo compré por diez euros.</i>
     <i>Por qué</i> = why, <i>porque</i> = because.</p></details>
-  <details class="ref"><summary>Preterite vs Imperfect</summary>
+  <details class="ref" data-unlock="58"><summary>Preterite vs Imperfect</summary>
     <p><b>Preterite</b>: completed past events with an end — <i>Ayer comí pizza.</i>
     <b>Imperfect</b>: habits, background, ongoing past — <i>Cuando era niño, jugaba mucho.</i>
     Short interrupting action in preterite, scene around it in imperfect:
     <i>Caminaba por la calle cuando sonó el teléfono.</i></p></details>
-  <details class="ref"><summary>Present subjunctive — wishes &amp; recommendations</summary>
+  <details class="ref" data-unlock="69"><summary>Present subjunctive — wishes &amp; recommendations</summary>
     <p>After <i>quiero que, espero que, es importante que, prefiero que, ojalá</i> (+ person):
     <i>Quiero que vengas. Espero que tengas suerte.</i> Use the “yo form” stem with opposite endings
     (<i>hablar → hable</i>, <i>comer → coma</i>). Also after <i>cuando</i> for future events:
     <i>Cuando llegue, te llamo.</i></p></details>
-  <details class="ref"><summary>Gustar — “it pleases me”</summary>
+  <details class="ref" data-unlock="42"><summary>Gustar — “it pleases me”</summary>
     <p>The thing liked is the subject: <i>Me gusta el café / Me gustan los libros.</i>
     <i>Le gusta</i> = he/she/usted likes, <i>les gusta</i> = they like. Same pattern: interesar, parecer, encantar.</p></details>
-  <details class="ref"><summary>Object pronouns — lo, la, le</summary>
+  <details class="ref" data-unlock="8"><summary>Object pronouns — lo, la, le</summary>
     <p><i>Lo/la</i> = it/him/her (direct): <i>Lo veo mañana.</i> <i>Le/les</i> = to him/her/them (indirect): <i>Le doy el libro.</i>
     They go <b>before</b> a conjugated verb, or attached to an infinitive/gerund/command:
     <i>Quiero verlo. Estoy leyéndolo. Dímelo.</i></p></details>
-  <details class="ref"><summary>Commands (tú)</summary>
+  <details class="ref" data-unlock="72"><summary>Commands (tú)</summary>
     <p>Affirmative tú command = <i>él</i> form: <i>habla, come, escribe</i>. Irregulars:
     <i>haz, pon, sal, ven, ten, sé, ve, di</i>. Negative commands use subjunctive:
     <i>no hables, no comas</i>. Attach pronouns in affirmatives: <i>hazlo, dímelo</i>.</p></details>
-  <details class="ref"><summary>Future &amp; conditional</summary>
+  <details class="ref" data-unlock="36"><summary>Future &amp; conditional</summary>
     <p><b>Going to</b>: <i>voy a + infinitive</i> (everyday future). <b>Will</b>: infinitive + <i>-é, -ás, -á, -emos, -éis, -án</i>:
     <i>mañana hablaré</i>. <b>Would</b>: infinitive + <i>-ía, -ías, -ía, -íamos, -íais, -ían</i>: <i>me gustaría ir</i>.</p></details>
-  <details class="ref"><summary>Comparisons</summary>
+  <details class="ref" data-unlock="20"><summary>Comparisons</summary>
     <p><i>más … que</i> (more … than), <i>menos … que</i>, <i>tan … como</i> (as … as):
     <i>Este libro es más interesante que ese.</i> Irregulars: <i>bueno → mejor, malo → peor, grande → mayor, pequeño → menor</i>.</p></details>
 </section>
@@ -197,7 +194,7 @@
 <section id="view-reading" class="view hidden">
   <div id="readingListWrap">
     <h1>Reading</h1>
-    <p class="sub">Short texts that grow with you, A1 → B1. Tap any sentence to hear it, then answer the questions.</p>
+    <p class="sub">Short texts that grow with you, A1 → B1. They unlock after the matching lessons. Tap any sentence to hear it, then answer the questions.</p>
     <div id="readingList"></div>
   </div>
   <div id="readingOpen" class="hidden">
@@ -257,6 +254,23 @@
     <button class="btn" id="wpFromHere">▶ Hear from here</button>
   </div>
   <p class="hint" style="margin:8px 0 0">Spanish words are dotted-underlined in the transcript. Tap one anytime for its meaning.</p>
+</div>
+<div id="welcome" class="welcome-back hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-card">
+    <p class="kicker">Complete beginner · A1 to B1</p>
+    <h1 id="welcomeTitle">Start from zero</h1>
+    <p>This course takes you from your first Spanish words to B1. You do not need any Spanish yet. Follow the path in order — one lesson at a time.</p>
+    <ol class="welcome-steps">
+      <li><b>Listen</b> to the audio. Pause &amp; Try stops before answers so you can speak first.</li>
+      <li><b>Learn</b> the short written rules.</li>
+      <li><b>Words</b> — flip each card and mark Again or Got it.</li>
+      <li><b>Practice</b> — get at least 70% to finish the lesson.</li>
+      <li><b>Finish</b> — then the next lesson unlocks.</li>
+    </ol>
+    <p class="hint">Dotted blue words in the transcript can be tapped for a meaning. Green node = you are here. Gold = done. Grey = locked. Words, Grammar and Reading tabs fill in as you progress.</p>
+    <button class="continue-btn" id="welcomeStart">Start lesson 1 →</button>
+    <button class="btn" id="welcomeSkip" style="width:100%;margin-top:10px">Look at the path first</button>
+  </div>
 </div>
 <audio id="audio" preload="metadata"></audio>
 

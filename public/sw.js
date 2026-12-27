@@ -1,7 +1,8 @@
 /* Español B1 service worker — offline app shell + audio.
    Media range requests are answered from the cache with proper 206 slices,
-   so seeking in cached track/TTS audio works offline. */
-const CACHE = "espanol-b1-v1";
+   so seeking in cached track/TTS audio works offline. HTML fallbacks are
+   never stored under audio/clip names. */
+const CACHE = "espanol-b1-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -31,6 +32,19 @@ async function rangeSlice(req, res) {
   return new Response(slice, { status: 206, statusText: "Partial Content", headers });
 }
 
+function isMediaUrl(url) {
+  return /\/(audio|tts)\//.test(url.pathname);
+}
+function isHtmlResponse(res) {
+  const ct = (res.headers.get("content-type") || "").toLowerCase();
+  return ct.indexOf("text/html") >= 0;
+}
+function cacheable(req, res) {
+  if (!res || !res.ok) return false;
+  if (isMediaUrl(new URL(req.url)) && isHtmlResponse(res)) return false;
+  return true;
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -54,9 +68,10 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(req.url, { ignoreSearch: true });
-    if (cached) return rangeSlice(req, cached);
+    if (cached && cacheable(req, cached)) return rangeSlice(req, cached);
+    if (cached && !cacheable(req, cached)) await cache.delete(req.url);
     const net = await fetch(req.url); // plain GET (no Range) so we cache the full file
-    if (net.ok) cache.put(req.url, net.clone());
+    if (cacheable(req, net)) cache.put(req.url, net.clone());
     return rangeSlice(req, net);
   })());
 });

@@ -2,7 +2,8 @@ import {THEMES, UNITS} from "../data/content.js";
 import {ATOMIC, RULES} from "../data/course-data.js";
 import {goStep, openLesson} from "./lesson.js";
 import {state} from "../lib/state.js";
-import {award, db, flag, INTERVALS, markTrackDone, saveSRS, saveXP, setFlag, touchDay, unlocked} from "../lib/store.js";
+import {award, db, flag, INTERVALS, markTrackDone, PRACTICE_PASS, saveSRS, saveXP, setFlag, touchDay, unitLessonsDone} from "../lib/store.js";
+import {lessonName} from "../data/titles.js";
 import {speakSpanish} from "../lib/tts.js";
 import {$, $$, addDays, esc, norm, shuffle, todayStr} from "../lib/utils.js";
 import {showView} from "../router.js";
@@ -40,6 +41,7 @@ function renderFlash(container,items,opts){
  function drawDone(){
   var keys=Object.keys(grades),got=doneCountReturn(),missed=keys.length-got;
   var missedItems=items.filter(function(it){return grades[it.id]==="again"});
+  if(opts.onDeckDone)opts.onDeckDone();
   container.innerHTML="<div class=\"deck-done\"><div class=\"big\">Deck done ✓</div>"+
    "<p class=\"meta\">"+got+" got it · "+missed+" to review again.<br>Got-it cards return in 1 → 3 → 7 → 14 → 30 days.</p>"+
    "<div class=\"row\" style=\"justify-content:center\">"+
@@ -58,9 +60,9 @@ function renderFlash(container,items,opts){
   var it=queue[0],done=total-queue.length;
   var isSent=it.front.length>42||(it.front.split(" ").length>3);
   container.innerHTML="<div class=\"flash-progress\"><i style=\"width:"+Math.round(done/Math.max(1,total)*100)+"%\" id=\"fp\"></i></div>"+
-   "<div class=\"flash-head\"><span>"+(done+1)+" / "+total+"</span><span>"+esc(it.kind||"word")+(it.track?" · Lesson "+it.track:"")+"</span></div>"+
+   "<div class=\"flash-head\"><span>"+(done+1)+" / "+total+"</span><span>"+esc(it.kind==="concept"?"study tip":(it.kind||"word"))+(it.track?" · Lesson "+it.track:"")+"</span></div>"+
    "<div class=\"flash-card\" id=\"fcard\" role=\"button\" tabindex=\"0\" aria-label=\"Flashcard, tap to flip\"><div class=\"flash-inner\">"+
-    "<div class=\"flash-face front\">"+(it.kind?"<div class=\"flash-kind\">"+esc(it.kind)+"</div>":"")+
+    "<div class=\"flash-face front\">"+(it.kind?"<div class=\"flash-kind\">"+esc(it.kind==="concept"?"study tip":it.kind)+"</div>":"")+
      "<div class=\"flash-front-text"+(isSent?" sentence":"")+"\" lang=\""+(it.es?"es":"en")+"\">"+esc(it.front)+"</div>"+
      (it.es?speakBtnHTML(it.es,"Hear Spanish"):"")+
      "<div class=\"flash-hint\">Say it out loud, then tap the card to flip</div></div>"+
@@ -95,8 +97,15 @@ function bindSpeak(root){
 function initLessonFlash(n){
  var box=$("lessonFlash");
  var items=atomicItems(n);
- renderFlash(box,items,{doneLabel:"Continue to practice",onDone:function(){
-  setFlag(n,"words");award("words"+n,15,"Words practiced");goStep("practice")}});
+ renderFlash(box,items,{doneLabel:"Continue to practice",
+  onDeckDone:function(){
+   setFlag(n,"words");
+   var btn=$("btnToPractice");if(btn)btn.disabled=false;
+  },
+  onDone:function(){
+  setFlag(n,"words");award("words"+n,15,n===1?"Study tips practiced":"Words practiced");
+  var btn=$("btnToPractice");if(btn)btn.disabled=false;
+  goStep("practice")}});
 }
 
 /* ---------- Exercises ---------- */
@@ -130,6 +139,9 @@ function speakablePool(ns){
  (Array.isArray(ns)?ns:[ns]).forEach(function(n){atomicItems(n).forEach(function(it){if(it.es&&it.front.length<60)out.push(it)})});
  return out.length?out:allAtomic().filter(function(it){return it.es});
 }
+function meaningPool(ns){
+ return speakablePool(ns).filter(function(it){return norm(it.front)!==norm(it.back)});
+}
 function distractors(correct,n,count,arr){
  var seen={},opts=[];
  var pool=shuffle(arr.filter(function(x){return norm(x)!==norm(correct)}));
@@ -157,8 +169,8 @@ function buildExercises(ns,count,seedBase,types){
   return TRACK1_QS.map(function(q,i){return {id:"t1_"+i,type:"mc_es_en",chip:"How to learn",prompt:q[0],
    options:shuffle(q[1]),answer:q[1][q[2]],es:"",en:"",track:1}});
  }
- var exs=trackExamples(ns),words=speakablePool(ns);
- var exSh=shuffle(exs,(seedBase||7)*131),wSh=shuffle(words,(seedBase||7)*977);
+ var exs=trackExamples(ns),words=speakablePool(ns),meanings=meaningPool(ns);
+ var exSh=shuffle(exs,(seedBase||7)*131),wSh=shuffle(meanings.length?meanings:words,(seedBase||7)*977);
  var out=[],ei=0,wi=0;
  function nextEx(){if(!exSh.length)return null;var e=exSh[ei%exSh.length];ei++;return e}
  function nextW(){if(!wSh.length)return null;var w=wSh[wi%wSh.length];wi++;return w}
@@ -168,7 +180,8 @@ function buildExercises(ns,count,seedBase,types){
   if(type==="mc_es_en"||type==="mc_en_es"){
    var w=nextW();if(!w)continue;
    var src=type==="mc_es_en"?w.front:w.back,dst=type==="mc_es_en"?w.back:w.front;
-   var pool=(type==="mc_es_en"?words.map(function(x){return x.back}):words.map(function(x){return x.front}));
+   var poolSrc=meanings.length?meanings:words;
+   var pool=(type==="mc_es_en"?poolSrc.map(function(x){return x.back}):poolSrc.map(function(x){return x.front}));
    var opts=shuffle([dst].concat(distractors(dst,w.id,3,pool)));
    out.push({id:id,type:type,chip:type==="mc_es_en"?"What does it mean?":"Choose the Spanish",
     prompt:src,options:opts,answer:dst,es:type==="mc_es_en"?w.es:w.front,en:w.back,track:w.track});
@@ -296,8 +309,16 @@ function npctCheck(p){return p>=0.65}
 function initPractice(n){
  var box=$("practiceBox");
  var exs=buildExercises(n,10,n,["mc_es_en","blank","listen","mc_en_es"]); /* understand & read only — no writing/typing drills */
- renderQuiz(box,exs,{title:"Lesson "+n+" practice",retryWrong:true,doneTitle:"Practice done ✓",doneLabel:"Finish lesson",
+ renderQuiz(box,exs,{title:"Lesson "+n+" practice",retryWrong:true,doneTitle:"Practice done ✓",doneLabel:"See result",
   onDone:function(st){
+   var passed=st.pct>=PRACTICE_PASS;
+   if(!passed){
+    box.innerHTML="<div class=\"card deck-done\"><div class=\"big\">Not yet — try again</div>"+
+     "<p class=\"meta\">You got "+st.correct+" / "+st.total+" first try ("+st.pct+"%). You need "+PRACTICE_PASS+"% to finish lesson "+n+".</p>"+
+     "<div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" id=\"pracRetry\">Retry practice</button></div></div>";
+    $("pracRetry").onclick=function(){state.stepInit.practice=0;initPractice(n)};
+    return;
+   }
    setFlag(n,"practice");
    award("practice"+n,20,"Practice complete");
    if(st.pct>=80)award("practiceBonus"+n,10,"80%+ first try");
@@ -313,12 +334,16 @@ function renderFinish(n){
    "<div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" id=\"finGoPractice\">Go to practice →</button></div></div>";
   $("finGoPractice").onclick=function(){goStep("practice")};return;
  }
- var words=atomicItems(n).length,rules=(RULES[n]||[]).length;
+ var items=atomicItems(n),concepts=items.filter(function(it){return it.kind==="concept"}).length;
+ var wordBit=concepts===items.length?(items.length+" study tips"):(items.length+" cards");
+ var rules=(RULES[n]||[]).length;
+ var heard=!!(db.progress[n]&&(db.progress[n].heard||db.progress[n].pos>8));
+ var listenBit=heard?"listening done":"audio not played yet — listen when you can";
  var nextHtml=n<90?"<button class=\"btn primary\" id=\"finNext\">Next lesson "+(n+1)+" →</button>":
   "<button class=\"btn primary\" id=\"finNext\">Back to path ★</button>";
  $("finishBox").innerHTML="<div class=\"card deck-done\"><div class=\"big\">Lesson "+n+" complete ✓</div>"+
-  "<p class=\"meta\">"+words+" words · "+rules+" rules · listening done.<br>"+
-  "Words you marked “Got it” will come back for review on schedule — that's how they stick.</p>"+
+  "<p class=\"meta\">"+esc(lessonName(n))+" · "+wordBit+" · "+rules+" rules · "+listenBit+".<br>"+
+  "Cards you marked “Got it” will come back for review on schedule — that's how they stick.</p>"+
   "<div class=\"row\" style=\"justify-content:center\">"+nextHtml+
   "<button class=\"btn\" id=\"finRedoPractice\">Redo practice</button>"+
   "<button class=\"btn\" id=\"finPath\">Path</button></div></div>";
@@ -330,6 +355,7 @@ function renderFinish(n){
 /* ---------- Unit test ---------- */
 function openUnitTest(ui){
  var u=UNITS[ui],ns=[];for(var n=u.from;n<=u.to;n++)ns.push(n);
+ if(!unitLessonsDone(u.from,u.to)){showView("path");return}
  showView("test");
  var exs=buildExercises(ns,10,100+ui,["mc_es_en","mc_en_es","blank","listen"]);
  $("testBox").innerHTML="<p class=\"kicker\">Unit "+(ui+1)+" test · "+u.cefr+"</p><h1 style=\"font-size:24px;margin:2px 0 4px\">"+esc(u.title)+"</h1>"+
@@ -340,7 +366,7 @@ function openUnitTest(ui){
    if(passed&&!db.XP.unitPassed[ui]){db.XP.unitPassed[ui]=todayStr();saveXP();award("unittest"+ui,50,"Unit "+(ui+1)+" test passed")}
    $("testQuiz").innerHTML="<div class=\"card deck-done\"><div class=\"big\">"+(passed?"Unit passed ✓":"Not yet — keep going")+"</div>"+
     "<p class=\"meta\">You scored "+st.correct+" / "+st.total+" ("+st.pct+"%).<br>"+
-    (passed?"Next unit unlocked. ¡Bien hecho!":"Review the flashcards for lessons "+u.from+"–"+u.to+" and try again — the test only pulls from what you already studied.")+"</p>"+
+    (passed?(ui<UNITS.length-1?"Unit "+(ui+2)+" is already on the path — this test is your checkpoint. ¡Bien hecho!":"You finished the last unit test. ¡Bien hecho!"):"Review the flashcards for lessons "+u.from+"–"+u.to+" and try again — the test only pulls from what you already studied.")+"</p>"+
     "<div class=\"row\" style=\"justify-content:center\"><button class=\"btn\" id=\"testRetry\">Retry test</button>"+
     "<button class=\"btn primary\" id=\"testPath\">Back to path →</button></div></div>";
    $("testRetry").onclick=function(){openUnitTest(ui)};

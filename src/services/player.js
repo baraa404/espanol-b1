@@ -106,10 +106,11 @@ function updatePlayerUI(force){
  }
  if(state.loopSeg>=0){var sg=(DATA[state.track]||[])[state.loopSeg];if(sg&&t>=sg[3]-0.04){try{state.audio.currentTime=sg[2]+0.02}catch(e){}}}
  var now=Date.now();
- if(now-state.lastSaveT>3000&&t>0){state.lastSaveT=now;var p=db.progress[state.track]=db.progress[state.track]||{};p.pos=t;if(t>dur-5)p.done=true;saveProgress()}
+ if(now-state.lastSaveT>3000&&t>0){state.lastSaveT=now;var p=db.progress[state.track]=db.progress[state.track]||{};p.pos=t;if(t>8)p.heard=true;saveProgress()}
 }
 
 function refreshUpcoming(){
- state.segEls.forEach(function(el,i){el.classList.toggle("upcoming", i>state.curSeg && !state.revealed[i])});
+ var reached=Math.max(state.curSeg,0);
+ state.segEls.forEach(function(el,i){el.classList.toggle("upcoming", i>reached && !state.revealed[i])});
 }
 export {downloadTrack, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};

@@ -1,14 +1,20 @@
 import {READINGS} from "../data/content.js";
-import {award, db, touchDay} from "../lib/store.js";
+import {award, db, reachedLesson, touchDay} from "../lib/store.js";
 import {bindSay} from "../lib/tts.js";
-import {$, $$, esc, norm} from "../lib/utils.js";
+import {$, $$, esc, norm, toast} from "../lib/utils.js";
 /* ---------- Reading ---------- */
+function readingOpen(r){return reachedLesson()>=(r.unlockAfter||1)}
 function renderReadingList(){
  $("readingList").innerHTML=READINGS.map(function(r,i){
   var done=db.XP.awarded["read"+i];
-  return "<button class=\"read-card\" data-read=\""+i+"\"><span class=\"lvl\">"+r.lvl+"</span>"+(done?" ✓":"")+
-   "<h3>"+esc(r.title)+"</h3><div class=\"meta\">"+r.mins+" min · "+r.qs.length+" questions</div></button>"}).join("");
- $$("#readingList [data-read]").forEach(function(b){b.onclick=function(){openReading(+b.dataset.read)}});
+  var open=readingOpen(r);
+  return "<button class=\"read-card"+(open?"":" locked")+"\" data-read=\""+i+"\" "+(open?"":"aria-disabled=\"true\"")+"><span class=\"lvl\">"+r.lvl+"</span>"+(done?" ✓":"")+
+   "<h3>"+esc(r.title)+"</h3><div class=\"meta\">"+(open?(r.mins+" min · "+r.qs.length+" questions"):("Unlocks after lesson "+(r.unlockAfter||1)))+"</div></button>"}).join("");
+ $$("#readingList [data-read]").forEach(function(b){b.onclick=function(){
+  var i=+b.dataset.read,r=READINGS[i];
+  if(!readingOpen(r)){toast("This reading unlocks after lesson "+(r.unlockAfter||1)+".");return}
+  openReading(i);
+ }});
 }
 function sentencesOf(p){
  var m=p.match(/[^.!?…]+[.!?…]+["”)]?\s*/g);
@@ -16,11 +22,13 @@ function sentencesOf(p){
 }
 function openReading(i){
  var r=READINGS[i];
+ if(!r||!readingOpen(r)){toast("That reading is still locked.");return}
  $("readingListWrap").classList.add("hidden");$("readingOpen").classList.remove("hidden");
  var paras=r.text.map(function(p){
   return "<p>"+sentencesOf(p).map(function(s){return "<span class=\"sent\" data-say=\""+esc(s)+"\" lang=\"es\">"+esc(s)+"</span> "}).join("")+"</p>"}).join("");
  var qs=r.qs.map(function(q,qi){
-  return "<div class=\"qcard\" style=\"margin:12px 0\" data-q=\""+qi+"\"><p style=\"font-weight:700;margin:0 0 12px\">"+esc(q[0])+"</p><div class=\"opts\">"+
+  var gloss=q[3]?" <span class=\"meta\">("+esc(q[3])+")</span>":"";
+  return "<div class=\"qcard\" style=\"margin:12px 0\" data-q=\""+qi+"\"><p style=\"font-weight:700;margin:0 0 12px\">"+esc(q[0])+gloss+"</p><div class=\"opts\">"+
    q[1].map(function(o){return "<button class=\"opt\" data-ans=\""+q[2]+"\" data-val=\""+esc(o)+"\" data-q=\""+qi+"\">"+esc(o)+"</button>"}).join("")+"</div></div>"}).join("");
  $("readingBody").innerHTML="<span class=\"lvl\" style=\"display:inline-block;background:#e5f9d4;color:#3c7a00;font-weight:800;font-size:11px;border-radius:7px;padding:3px 8px\">"+r.lvl+"</span>"+
   "<h1 style=\"font-size:24px\">"+esc(r.title)+"</h1><div class=\"passage\">"+paras+"</div>"+

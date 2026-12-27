@@ -1,7 +1,7 @@
 import "./styles/main.css";
 import { state } from "./lib/state.js";
 import { $, $$ } from "./lib/utils.js";
-import { db, touchDay, updateTopChips } from "./lib/store.js";
+import { db, markWelcomed, needsWelcome, unitLessonsDone, unlocked, updateTopChips } from "./lib/store.js";
 import { showView } from "./router.js";
 import { bindLessonEvents, openLesson, goStep } from "./features/lesson.js";
 import { openUnitTest, buildExercises } from "./features/study.js";
@@ -9,13 +9,27 @@ import { initGrammar, getConjQuestion } from "./features/grammar.js";
 import { bindProgress } from "./features/progress.js";
 import { renderReadingList, openReading } from "./features/reading.js";
 import { TRACKS, DATA, RULES, ATOMIC } from "./data/course-data.js";
-import { READINGS, THEMES } from "./data/content.js";
+import { READINGS, THEMES, UNITS } from "./data/content.js";
 import { conjugate, VERBS, PERSONS } from "./lib/conjugation.js";
+
+function hideWelcome() {
+  var el = $("welcome");
+  if (el) el.classList.add("hidden");
+}
+function showWelcome() {
+  var el = $("welcome");
+  if (el) el.classList.remove("hidden");
+}
+function bindWelcome() {
+  var start = $("welcomeStart"), skip = $("welcomeSkip");
+  if (start) start.onclick = function () { markWelcomed(); hideWelcome(); openLesson(1); };
+  if (skip) skip.onclick = function () { markWelcomed(); hideWelcome(); showView("path"); };
+}
 
 function init() {
   state.audio = $("audio");
-  bindLessonEvents(); bindProgress(); initGrammar();
-  $$(".navtab").forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); touchDay(); }; });
+  bindLessonEvents(); bindProgress(); initGrammar(); bindWelcome();
+  $$(".navtab").forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
   $("testBack").onclick = function () { showView("path"); };
   $("readingBack").onclick = function () {
     $("readingOpen").classList.add("hidden");
@@ -23,8 +37,9 @@ function init() {
     renderReadingList();
   };
   renderReadingList();
-  touchDay(); updateTopChips();
+  updateTopChips();
   showView("path");
+  if (needsWelcome()) showWelcome();
   if (import.meta.env.PROD && "serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
@@ -34,14 +49,28 @@ function init() {
   try {
     const q = new URLSearchParams(location.search), go = q.get("go");
     if (go === "lesson") {
-      openLesson(Math.min(90, Math.max(1, parseInt(q.get("n") || "1", 10))));
-      if (q.get("step")) goStep(q.get("step"));
-    } else if (go === "test") openUnitTest(Math.min(8, Math.max(0, parseInt(q.get("u") || "0", 10))));
-    else if (go === "reading" && q.get("i") !== null) {
+      var n = Math.min(90, Math.max(1, parseInt(q.get("n") || "1", 10) || 1));
+      if (!unlocked(n)) { showView("path"); }
+      else {
+        hideWelcome();
+        openLesson(n);
+        if (q.get("step")) goStep(q.get("step"));
+      }
+    } else if (go === "test") {
+      var ui = Math.min(8, Math.max(0, parseInt(q.get("u") || "0", 10) || 0));
+      if (unitLessonsDone(UNITS[ui].from, UNITS[ui].to)) { hideWelcome(); openUnitTest(ui); }
+      else showView("path");
+    } else if (go === "reading" && q.get("i") !== null) {
+      hideWelcome();
       showView("reading");
-      openReading(Math.min(READINGS.length - 1, Math.max(0, parseInt(q.get("i"), 10))));
-    } else if (go) showView(go);
-  } catch (e) { /* ignore deep-link errors */ }
+      openReading(Math.min(READINGS.length - 1, Math.max(0, parseInt(q.get("i"), 10) || 0)));
+    } else if (go === "grammar" || go === "flash" || go === "reading" || go === "progress" || go === "path") {
+      hideWelcome();
+      showView(go);
+    } else if (go) {
+      showView("path");
+    }
+  } catch (e) { showView("path"); }
   window.EspanolApp = { TRACKS, DATA, RULES, ATOMIC, READINGS, THEMES, VERBS, PERSONS,
     conjugate, buildExercises, state, db, getConjQuestion, openLesson, showView };
 }
