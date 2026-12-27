@@ -177,6 +177,37 @@ body.try-on .seg.upcoming .seg-head{opacity:.5}
 .feedback.bad{color:#c22}
 .typein{flex:1;min-width:160px;font-size:17px}
 .blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--green);color:var(--green-d);text-align:center;font-weight:800}
+/* production exercises: word tiles, letter tiles, pieces, fix */
+.practice-intro{font-size:14px;color:var(--mut);margin:0 0 12px;line-height:1.5}
+.q-help{font-size:14.5px;color:var(--mut);margin:-6px 0 12px;line-height:1.5}
+.tile-answer{min-height:62px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin:0 0 12px}
+.tile-answer.right{border-style:solid;border-color:#58a700;background:#f1ffe6}
+.tile-answer.wrong{border-style:solid;border-color:#ff4b4b;background:#fff1f1}
+.tile-placeholder{color:var(--faint);font-size:14px;align-self:center;padding:6px 4px}
+.tile-bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;min-height:46px}
+.tile{border:2px solid var(--line);border-bottom-width:4px;background:#fff;color:var(--ink);border-radius:12px;padding:9px 13px;font-weight:700;font-size:16.5px;min-height:44px;cursor:pointer}
+.tile:active{transform:translateY(2px);border-bottom-width:2px}
+.tile.used{visibility:hidden}
+.tile.placed{border-color:#9cc9ea}
+.tile.letter{min-width:44px;padding:9px 10px;text-align:center;font-size:18px}
+.tile.right{background:#d7ffb8;border-color:#58a700;color:#2d5a00}
+.tile.wrong{background:#ffdfe0;border-color:#ff4b4b;color:#a11212}
+.tile:disabled{cursor:default}
+.tile-answer.letters,.tile-bank.letters{gap:6px}
+.model-label{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin:12px 0 2px}
+.model-es{margin-top:0}
+.model-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pieces{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.piece.cue{display:inline-flex;flex-direction:column;border:2px solid #9cc9ea;background:#f2faff;border-radius:12px;padding:7px 12px}
+.piece.cue b{font-size:18px;color:#0b6fa4}
+.piece.cue small{font-size:12.5px;color:var(--mut)}
+.piece.cue em{font-size:11px;color:var(--faint);font-style:normal}
+.fix-sentence{display:flex;flex-wrap:wrap;gap:6px;font-size:20px;margin:4px 0 12px}
+.fix-word{border:2px solid var(--line);border-bottom-width:4px;background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;font-size:19px;cursor:pointer}
+.fix-word:disabled{cursor:default}
+.fix-word.picked-wrong{background:#ffdfe0;border-color:#ff4b4b;color:#a11212;text-decoration:line-through}
+.fix-word.miss{outline:3px solid #ffb020}
+.fix-word.fixed{background:#d7ffb8;border-color:#58a700;color:#2d5a00}
 /* grammar */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid2 label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--mut)}
@@ -228,7 +259,9 @@ table.conj th{background:var(--soft);color:var(--mut);font-size:12px}
  :root{--ink:#e8eff5;--mut:#a8b8c6;--faint:#8296a9;--line:#2a3a4a;--soft:#16222e}
  body{background:#0e1824;color:var(--ink)}
  .topbar,.bottomnav{background:#0e1824}
- .card,.ref,.flash-card,.qcard,.read-card,.today,.btn,.opt,.chip,.ex,.stepper button,.pbtn{background:#152432;color:var(--ink)}
+ .card,.ref,.flash-card,.qcard,.read-card,.today,.btn,.opt,.chip,.ex,.stepper button,.pbtn,.tile,.fix-word{background:#152432;color:var(--ink)}
+ .tile-answer.right{background:#1d3320}.tile-answer.wrong{background:#3a1f22}
+ .piece.cue{background:#152a3d;border-color:#2d5575}.piece.cue b{color:#7cc7ee}
  .btn-again{background:#152432}
  select,input,textarea{background:#0e1824;color:var(--ink);border-color:var(--line)}
  .seg.active{background:#152a3d}

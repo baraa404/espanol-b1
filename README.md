@@ -2,8 +2,8 @@
 
 A Duolingo-style learning app built around the 90 **Language Transfer**
 audio lessons: listen with word-by-word synced transcripts, learn the
-rules in writing, spaced-repetition flashcards, recognition practice
-(no typing/writing drills — listen, read, choose), unit tests, a verb
+rules in writing, spaced-repetition flashcards, production practice
+(say it, build it with word tiles, combine, create — no typing drills), unit tests, a verb
 conjugation trainer, themed vocabulary and graded readings A1→B1.
 
 Audio & transcripts © Language Transfer
