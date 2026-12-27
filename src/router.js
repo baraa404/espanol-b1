@@ -1,6 +1,7 @@
 import {renderFlashView} from "./features/flash.js";
 import {renderPath} from "./features/path.js";
 import {renderProgress} from "./features/progress.js";
+import {refreshTtsOfflineStatus} from "./services/tts-offline.js";
 import {renderReadingList} from "./features/reading.js";
 import {refreshGrammarLocks} from "./features/grammar.js";
 import {state} from "./lib/state.js";
@@ -18,7 +19,7 @@ function showView(name){
  if(name==="reading")renderReadingList();
  if(name==="flash")renderFlashView();
  if(name==="grammar")refreshGrammarLocks();
- if(name==="progress")renderProgress();
+ if(name==="progress"){renderProgress();refreshTtsOfflineStatus()}
  window.scrollTo(0,0);
 }
 

@@ -7,7 +7,7 @@ import {award, db, flag, setFlag, setLastLesson, unlocked} from "../lib/store.js
 import {bindSay, speakSpanish} from "../lib/tts.js";
 import {$, $$, esc, fmt, toast} from "../lib/utils.js";
 import {showView} from "../router.js";
-import {downloadTrack, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI} from "../services/player.js";
+import {downloadTrack, refreshDownloadBtn, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI} from "../services/player.js";
 /* ---------- LESSON SHELL ---------- */
 var STEPS=[["listen","Listen"],["learn","Learn"],["words","Words"],["practice","Practice"],["finish","Finish"]];
 function pausePointCount(n){
@@ -45,6 +45,7 @@ function openLesson(n){
  renderStepper();
  showView("lesson");
  loadTrackAudio(n,true);
+ refreshDownloadBtn(n);
  renderTranscript(n);
  refreshUpcoming();
  var f=flag(n);

@@ -8,10 +8,14 @@ function idb(){if(!idbPromise)idbPromise=new Promise(function(res,rej){
  var r=indexedDB.open("complete-spanish",1);
  r.onupgradeneeded=function(){r.result.createObjectStore("audio")};
  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});return idbPromise}
+/* Saved tracks are stored as {v, blob}. Copies saved before the enhanced
+   192 kbps tracks (plain Blobs) are ignored, so the louder repo file plays
+   and the lesson can be downloaded again. */
 function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){
- var rq=db.transaction("audio").objectStore("audio").get(k);rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){rej(rq.error)}})})}
+ var rq=db.transaction("audio").objectStore("audio").get(k);rq.onsuccess=function(){var v=rq.result;res(v&&v.v===AUDIO_VERSION&&v.blob?v.blob:null)};rq.onerror=function(){rej(rq.error)}})})}
+var AUDIO_VERSION=2;
 function idbPut(k,v){return idb().then(function(db){return new Promise(function(res,rej){
- var rq=db.transaction("audio","readwrite").objectStore("audio").put(v,k);rq.onsuccess=function(){res()};rq.onerror=function(){rej(rq.error)}})})}
+ var rq=db.transaction("audio","readwrite").objectStore("audio").put({v:AUDIO_VERSION,blob:v},k);rq.onsuccess=function(){res()};rq.onerror=function(){rej(rq.error)}})})}
 function loadTrackAudio(n,streamOK){
  var t=TRACKS[n-1];
  function useBlob(blob){
@@ -35,9 +39,17 @@ function loadTrackAudio(n,streamOK){
   }
   updatePlayerUI()}).catch(function(){if(state.audio.dataset.track!==String(n)){state.audio.src=t.url;state.audio.dataset.track=String(n)}updatePlayerUI()});
 }
+/* Download offline saves the lesson track that ships in the repo (public/audio/track-NN.mp3),
+   not the Language Transfer CDN copy. */
+function localTrackSrc(n){return "audio/track-"+String(n).padStart(2,"0")+".mp3"}
+function refreshDownloadBtn(n){
+ var btn=$("btnDownload");if(!btn)return;
+ btn.disabled=false;btn.textContent="Download offline";
+ idbGet(n).then(function(b){if(b&&state.track===n)btn.textContent="Saved offline ✓"}).catch(function(){});
+}
 function downloadTrack(n){
  var t=TRACKS[n-1],btn=$("btnDownload");btn.disabled=true;btn.textContent="Downloading…";
- fetch(t.url).then(function(r){if(!r.ok)throw new Error("fetch failed");
+ fetch(localTrackSrc(n)).then(function(r){if(!r.ok)throw new Error("fetch failed");
   var total=+r.headers.get("content-length")||t.size;
   if(!r.body||!r.body.getReader)return r.blob();
   var reader=r.body.getReader(),chunks=[],got=0;
@@ -45,7 +57,7 @@ function downloadTrack(n){
    chunks.push(x.value);got+=x.value.length;btn.textContent="Downloading "+Math.round(got/total*100)+"%";return pump()})}
   return pump()}).then(function(blob){return idbPut(n,blob).then(function(){return blob})})
  .then(function(blob){btn.textContent="Saved offline ✓";btn.disabled=false;delete blobCache[n];loadTrackAudio(n,true);toast("Lesson "+n+" saved offline")})
- .catch(function(){btn.textContent="Download failed — retry";btn.disabled=false;toast("Download failed. Check connection, or just press play to stream.")});
+ .catch(function(){btn.textContent="Download failed — retry";btn.disabled=false;toast("Download failed. Check your connection and try again.")});
 }
 function renderTranscript(n){
  var segs=DATA[n]||[];state.flat=[];state.curSeg=-1;state.curWord=-1;state.loopSeg=-1;
@@ -113,4 +125,4 @@ function refreshUpcoming(){
  var reached=Math.max(state.curSeg,0);
  state.segEls.forEach(function(el,i){el.classList.toggle("upcoming", i>reached && !state.revealed[i])});
 }
-export {downloadTrack, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};
+export {downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};

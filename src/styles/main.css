@@ -289,3 +289,6 @@ table.conj th{background:var(--soft);color:var(--mut);font-size:12px}
  .brand small{display:none}
  .wrap{padding-bottom:calc(var(--navh) + 56px)}
 }
+
+.tts-progress{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.tts-progress i{display:block;height:100%;width:0;background:#58cc02;transition:width .2s}

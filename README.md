@@ -34,7 +34,8 @@ Track audio and voice clips are stored in the repo, so the site plays them
 without an API key and without calling Deepgram.
 
 ```bash
-npm run audio                # all 90 LT tracks -> public/audio/track-NN.mp3 (48 kbps)
+npm run audio                # download the 90 LT tracks (plain conversion, no enhancement)
+ORIG_DIR=/path/to/originals scripts/enhance-tracks.sh   # rebuild public/audio/track-NN.mp3 enhanced, 192 kbps mono
 npm run tts                  # every word/sentence -> public/tts/*.m4a (AAC 48 kbps)
 ```
 
@@ -46,13 +47,22 @@ not read that key.
 if tracks change), then commit the new files. Generators are resumable and
 only create missing clips.
 
-TTS voice: Deepgram **Flux** `flux-eduardo-es` → chosen final voice
+TTS voice: Deepgram **Flux**, chosen final voice
 **Ernesto** (`flux-ernesto-es`, expressivity 2), generated as lossless WAV
-and transcoded to tiny AAC 48k files (~2,435 clips, ~30 MB).
+and transcoded to tiny AAC 48k files (4,050 clips in the manifest, about 37 MB).
 `src/data/tts-manifest.json` maps each text to its clip; the app falls
 back to the browser voice for anything missing. The production build
 registers a service worker (`public/sw.js`) so the shell and media
 (range/seek requests included) work fully offline.
+
+Lesson tracks in `public/audio/` are the original Language Transfer recordings
+after speech enhancement: DeepFilterNet3 noise reduction, gentle voice EQ,
+compression, and loudness raised to about -14 LUFS with peaks limited below
+about -1 dBFS. They are mono MP3 at 192 kbps, and duration and timing are
+unchanged so transcript timings stay aligned. The player and each lesson's
+“Download offline” button use these repo files (the Language Transfer CDN is
+only a fallback). The Progress page has “Download all voice clips”, which saves
+every word and sentence clip for offline playback.
 
 ## Structure
 

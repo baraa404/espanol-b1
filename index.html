@@ -207,6 +207,13 @@
 <section id="view-progress" class="view hidden">
   <h1>Progress</h1>
   <div id="progressBody"></div>
+  <div class="card" id="ttsOfflineCard">
+    <h2>Offline word &amp; sentence voices</h2>
+    <p class="meta">Save every word and sentence voice clip from this site on this device, so Hear buttons and examples speak even with no connection. About 37 MB, downloaded once. Lesson audio is saved separately with “Download offline” inside each lesson.</p>
+    <div class="row"><button class="btn primary" id="btnTtsDownload">Download all voice clips</button></div>
+    <div class="tts-progress hidden" id="ttsProgressWrap" aria-hidden="true"><i id="ttsProgressBar"></i></div>
+    <p class="meta" id="ttsDownloadStatus" role="status">Checking what is saved…</p>
+  </div>
   <div class="card">
     <h2>Backup your progress</h2>
     <p class="meta">Progress lives in this browser on this phone. Export it before clearing browser data, then paste it back here to restore.</p>

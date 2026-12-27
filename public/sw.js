@@ -2,7 +2,7 @@
    Media range requests are answered from the cache with proper 206 slices,
    so seeking in cached track/TTS audio works offline. HTML fallbacks are
    never stored under audio/clip names. */
-const CACHE = "espanol-b1-v2";
+const CACHE = "espanol-b1-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -11,7 +11,22 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(async (ks) => {
+        const cache = await caches.open(CACHE);
+        for (const k of ks) {
+          if (k === CACHE) continue;
+          // Keep previously saved voice clips; lesson tracks are dropped so the
+          // enhanced repo tracks replace any older cached copies.
+          const old = await caches.open(k);
+          for (const req of await old.keys()) {
+            if (new URL(req.url).pathname.includes("/tts/")) {
+              const res = await old.match(req);
+              if (res) await cache.put(req, res);
+            }
+          }
+          await caches.delete(k);
+        }
+      })
       .then(() => self.clients.claim())
   );
 });

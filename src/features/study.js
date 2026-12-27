@@ -227,71 +227,74 @@ var COMBINE_BANK={
  9:[{a:"I want to know",b:"but I do not want to know now",answer:"Quiero saber, pero no quiero saber ahora.",en:"I want to know, but I do not want to know now."}],
  10:[{a:"I am going to eat",b:"and I am coming tomorrow",answer:"Voy a comer y vengo mañana.",en:"I am going to eat, and I am coming tomorrow."}],
  11:[{a:"I am going to speak",b:"but they are not speaking with Pablo",answer:"Voy a hablar, pero no hablan con Pablo.",en:"I am going to speak, but they are not speaking with Pablo."}],
- 12:[{a:"I am selling the houses",b:"and they are selling it to me",answer:"Vendo las casas y me lo venden.",en:"I am selling the houses, and they are selling it to me."}],
+ 12:[{a:"I am selling the houses",b:"but why don't they sell them to us?",answer:"Vendo las casas, pero ¿por qué no nos las venden?",en:"I am selling the houses, but why don't they sell them to us?"}],
  13:[{a:"What are you doing?",b:"and why can't you come?",answer:"¿Qué haces y por qué no puedes venir?",en:"What are you doing, and why can't you come?"}],
  15:[{a:"I want to know what's happening",b:"and I plan to eat later",answer:"Quiero saber qué pasa y pienso comer más tarde.",en:"I want to know what's happening, and I plan to eat later."}],
  16:[{a:"I can sleep",b:"but I sleep very little",answer:"Puedo dormir, pero duermo muy poco.",en:"I can sleep, but I sleep very little."}],
  17:[{a:"I don't drink alcohol",b:"and I don't take sugar",answer:"No tomo alcohol y no tomo azúcar.",en:"I don't drink alcohol, and I don't take sugar."}],
  20:[{a:"We are going to see her",b:"and we will see each other next week",answer:"Vamos a verla y nos vemos la semana que viene.",en:"We are going to see her, and we will see each other next week."}],
- 21:[{a:"I have spoken",b:"but I have lost it",answer:"He hablado, pero lo he perdido.",en:"I have spoken, but I have lost it."}],
- 22:[{a:"I have finished it",b:"but I have lost it",answer:"Lo he terminado, pero lo he perdido.",en:"I have finished it, but I have lost it."}],
+ 21:[{a:"I have spoken",b:"but we have not spoken",answer:"He hablado, pero no hemos hablado.",en:"I have spoken, but we have not spoken."}],
+ 22:[{a:"I have finished it",b:"but I have not finished them",answer:"Lo he terminado, pero no los he terminado.",en:"I have finished it, but I have not finished them."}],
  23:[{a:"I have got lost",b:"but I have understood the problem",answer:"Me he perdido, pero he entendido el problema.",en:"I have got lost, but I have understood the problem."}],
- 24:[{a:"I will give it to you tomorrow",b:"and they give it to me",answer:"Te lo doy mañana y me lo dan.",en:"I will give it to you tomorrow, and they give it to me."}],
+ 24:[{a:"I will give it to you tomorrow",b:"but will they give it to us tomorrow?",answer:"Te lo doy mañana, pero ¿nos lo dan mañana?",en:"I will give it to you tomorrow, but will they give it to us tomorrow?"}],
  25:[{a:"He buys it for me",b:"and I buy it for you",answer:"Me lo compra y te lo compro.",en:"He buys it for me, and I buy it for you."}],
  26:[{a:"You want to stay",b:"but you are not staying here",answer:"Quieres quedarte, pero no te quedas aquí.",en:"You want to stay, but you are not staying here."}],
- 27:[{a:"I want to buy the digital camera",b:"but the car is expensive",answer:"Quiero comprar la cámara digital, pero el carro es caro.",en:"I want to buy the digital camera, but the car is expensive."}],
- 28:[{a:"The car is expensive",b:"and the cars are expensive",answer:"El carro es caro y los carros son caros.",en:"The car is expensive, and the cars are expensive."}],
- 29:[{a:"I am tired",b:"but we are tired too",answer:"Estoy cansada, pero estamos cansados también.",en:"I am tired, but we are tired too."}],
- 31:[{a:"I am a student",b:"and it is possible",answer:"Soy estudiante y es posible.",en:"I am a student, and it is possible."}],
- 32:[{a:"It is boring",b:"but he is bored",answer:"Es aburrido, pero está aburrido.",en:"It is boring, but he is bored."}],
- 33:[{a:"I am smart",b:"but I am ready",answer:"Soy listo, pero estoy listo.",en:"I am smart, but I am ready."}],
- 34:[{a:"I am speaking",b:"and I am eating",answer:"Estoy hablando y estoy comiendo.",en:"I am speaking, and I am eating."}],
- 35:[{a:"I am leaving soon",b:"but I am leaving tomorrow",answer:"Salgo pronto, pero salgo mañana.",en:"I am leaving soon, but I am leaving tomorrow."}],
+ 27:[{a:"I have bought myself a red car",b:"but I cannot find it",answer:"Me he comprado un auto rojo, pero no puedo encontrarlo.",en:"I have bought myself a red car, but I cannot find it."}],
+ 28:[{a:"She is a teacher",b:"and they are doctors",answer:"Es profesora y son doctores.",en:"She is a teacher, and they are doctors."}],
+ 29:[{a:"I am tired",b:"but we are tired too",answer:"Estoy cansado, pero estamos cansados también.",en:"I am tired, but we are tired too."}],
+ 31:[{a:"I am a student",b:"and we are students too",answer:"Soy estudiante y somos estudiantes también.",en:"I am a student, and we are students too."}],
+ 32:[{a:"He is bored",b:"but I am free",answer:"Está aburrido, pero estoy libre.",en:"He is bored, but I am free."}],
+ 33:[{a:"I am smart",b:"but I am not ready",answer:"Soy listo, pero no estoy listo.",en:"I am smart, but I am not ready."}],
+ 34:[{a:"I am speaking",b:"but he is eating",answer:"Estoy hablando, pero está comiendo.",en:"I am speaking, but he is eating."}],
+ 35:[{a:"I am leaving tomorrow",b:"and I am buying them next week",answer:"Salgo mañana y los compro la semana que viene.",en:"I am leaving tomorrow, and I am buying them next week."}],
  36:[{a:"I am going to have breakfast with them",b:"and I will stay here",answer:"Voy a desayunar con ellos y me quedaré aquí.",en:"I am going to have breakfast with them, and I will stay here."}],
  37:[{a:"They will give it to you",b:"but they will not give it to us",answer:"Te lo darán, pero no nos lo darán.",en:"They will give it to you, but they will not give it to us."}],
- 38:[{a:"I stay",b:"and we speak to each other",answer:"Me quedo y nos hablamos.",en:"I stay, and we speak to each other."}],
- 39:[{a:"I want to tell him",b:"but it is for you guys",answer:"Le quiero decir, pero es para ustedes.",en:"I want to tell him, but it is for you guys."}],
- 40:[{a:"I think about you",b:"and we think about her",answer:"Pienso en ti y pensamos en ella.",en:"I think about you, and we think about her."}],
+ 38:[{a:"I want to stay",b:"but they want to stay too",answer:"Quiero quedarme, pero quieren quedarse también.",en:"I want to stay, but they want to stay too."}],
+ 39:[{a:"I want to tell him",b:"but it is for her",answer:"Le quiero decir, pero es para ella.",en:"I want to tell him, but it is for her."}],
+ 40:[{a:"I think about you",b:"and I dream about you",answer:"Pienso en ti y sueño contigo.",en:"I think about you, and I dream about you."}],
  41:[{a:"I would eat",b:"but I do not have time",answer:"Comería, pero no tengo tiempo.",en:"I would eat, but I do not have time."}],
  42:[{a:"I would like to eat now",b:"and I would like to see you",answer:"Me gustaría comer ahora y me gustaría verte.",en:"I would like to eat now, and I would like to see you."}],
- 43:[{a:"I would have gone",b:"and we would have eaten",answer:"Habría ido y habríamos comido.",en:"I would have gone, and we would have eaten."}],
+ 43:[{a:"We would have been able to go",b:"and we would have eaten",answer:"Habríamos podido ir y habríamos comido.",en:"We would have been able to go, and we would have eaten."}],
  45:[{a:"It interests me",b:"but does it not interest you?",answer:"Me interesa, pero ¿no te interesa?",en:"It interests me, but does it not interest you?"}],
- 47:[{a:"He was burning the dinner",b:"and the sun burns me",answer:"Él quemaba la cena y el sol me quema.",en:"He was burning the dinner, and the sun burns me."}],
- 48:[{a:"I was selling it",b:"but it was for sale",answer:"Lo vendía, pero se vendía.",en:"I was selling it, but it was for sale."}],
+ 46:[{a:"I was waiting for you",b:"but they were trying to find it for me",answer:"Te esperaba, pero intentaban encontrármelo.",en:"I was waiting for you, but they were trying to find it for me."}],
+ 47:[{a:"He was having dinner",b:"but the dinner was getting burnt",answer:"Él cenaba, pero la cena se quemaba.",en:"He was having dinner, but the dinner was getting burnt."}],
+ 48:[{a:"I was selling it",b:"and it was for sale",answer:"Lo vendía y se vendía.",en:"I was selling it, and it was for sale."}],
+ 49:[{a:"I had to see you yesterday",b:"but I was going to call you",answer:"Tenía que verte ayer, pero iba a llamarte.",en:"I had to see you yesterday, but I was going to call you."}],
+ 50:[{a:"I would stay for three days",b:"but I have to work",answer:"Me quedaría por tres días, pero tengo que trabajar.",en:"I would stay for three days, but I have to work."}],
  51:[{a:"I have come because of you",b:"and I am here to see you",answer:"He venido por ti y estoy aquí para verte.",en:"I have come because of you, and I am here to see you."}],
  52:[{a:"I am here to see you",b:"and I have called you to talk about it",answer:"Estoy aquí para verte y te he llamado para hablarlo.",en:"I am here to see you, and I have called you to talk about it."}],
- 54:[{a:"It is closed",b:"and I am lost",answer:"Está cerrada y estoy perdido.",en:"It is closed, and I am lost."}],
- 55:[{a:"I should have cancelled",b:"but I could have gone",answer:"Debería haber cancelado, pero podría haber ido.",en:"I should have cancelled, but I could have gone."}],
+ 54:[{a:"I have closed it",b:"and it is closed",answer:"La he cerrado y está cerrada.",en:"I have closed it, and it is closed."}],
+ 55:[{a:"I should have cancelled it",b:"but I have not cancelled it",answer:"Debería haberlo cancelado, pero no lo he cancelado.",en:"I should have cancelled it, but I have not cancelled it."}],
  56:[{a:"Where are you from?",b:"and where are you going?",answer:"¿De dónde eres y a dónde vas?",en:"Where are you from, and where are you going?"}],
- 57:[{a:"They live together",b:"but we do not speak like that",answer:"Viven juntos, pero no hablamos así.",en:"They live together, but we do not speak like that."}],
+ 57:[{a:"The interesting thing is that they live here",b:"and the easy thing is that they come together",answer:"Lo interesante es que viven aquí y lo fácil es que vienen juntos.",en:"The interesting thing is that they live here, and the easy thing is that they come together."}],
  59:[{a:"I did not see anything",b:"and I did not eat anything",answer:"No vi nada y no comí nada.",en:"I did not see anything, and I did not eat anything."}],
  61:[{a:"I was speaking on the phone",b:"when María arrived",answer:"Hablaba por teléfono cuando llegó María.",en:"I was speaking on the phone when María arrived."}],
  62:[{a:"He gave it to me",b:"and I gave it to you",answer:"Me lo dio y te lo di.",en:"He gave it to me, and I gave it to you."}],
- 63:[{a:"I remember",b:"but we don't remember",answer:"Me acuerdo, pero no nos acordamos.",en:"I remember, but we don't remember."}],
- 64:[{a:"I saw him two weeks ago",b:"but didn't you go out last night?",answer:"Lo vi hace dos semanas, pero ¿no saliste anoche?",en:"I saw him two weeks ago, but didn't you go out last night?"}],
- 65:[{a:"I saw him once",b:"and I want to see them one more time",answer:"Lo vi una vez y quiero verlos una vez más.",en:"I saw him once, and I want to see them one more time."}],
+ 63:[{a:"I don't remember",b:"but we don't remember",answer:"No me acuerdo, pero no nos acordamos.",en:"I don't remember, but we don't remember."}],
+ 64:[{a:"I saw him two weeks ago",b:"and I replied to her seven weeks ago",answer:"Lo vi hace dos semanas y le respondí hace siete semanas.",en:"I saw him two weeks ago, and I replied to her seven weeks ago."}],
+ 65:[{a:"I saw him once",b:"and I want to see him one more time",answer:"Lo vi una vez y quiero verlo una vez más.",en:"I saw him once, and I want to see him one more time."}],
  66:[{a:"My leg hurts",b:"but my head hurts too",answer:"Me duele la pierna, pero me duele la cabeza también.",en:"My leg hurts, but my head hurts too."}],
- 67:[{a:"Yes, I want it",b:"but where are you?",answer:"Sí lo quiero, pero ¿dónde estás?",en:"Yes, I want it, but where are you?"}],
- 68:[{a:"I don't believe this",b:"but I was so tired",answer:"No creo esto, pero estaba tan cansada.",en:"I don't believe this, but I was so tired."}],
+ 67:[{a:"Yes, I want it",b:"but I don't know where you are",answer:"Sí lo quiero, pero no sé dónde estás.",en:"Yes, I want it, but I don't know where you are."}],
+ 68:[{a:"We were so tired",b:"that we slept all day",answer:"Estábamos tan cansados que dormimos todo el día.",en:"We were so tired that we slept all day."}],
  69:[{a:"I want you to wait",b:"but do you want me to wait for you?",answer:"Quiero que esperes, pero ¿quieres que te espere?",en:"I want you to wait, but do you want me to wait for you?"}],
- 70:[{a:"I prefer them to stay",b:"but I prefer them not to stay here",answer:"Prefiero que se queden, pero prefiero que no se queden aquí.",en:"I prefer them to stay, but I prefer them not to stay here."}],
+ 70:[{a:"I prefer them to stay",b:"but I prefer you to give it to her",answer:"Prefiero que se queden, pero prefiero que se lo des a ella.",en:"I prefer them to stay, but I prefer you to give it to her."}],
  71:[{a:"I want you to tell me something",b:"and I hope you count on me",answer:"Quiero que me cuentes algo y espero que cuentes conmigo.",en:"I want you to tell me something, and I hope you count on me."}],
  72:[{a:"Don't speak",b:"and don't stay here",answer:"No hables y no te quedes aquí.",en:"Don't speak, and don't stay here."}],
- 73:[{a:"Let's not wait",b:"and let him be quiet",answer:"No esperemos y que se calle.",en:"Let's not wait, and let him be quiet."}],
- 74:[{a:"I have done it so that you come back",b:"and we have met up to speak",answer:"Lo he hecho para que vuelvas y nos hemos encontrado para hablar.",en:"I have done it so that you come back, and we have met up to speak."}],
+ 73:[{a:"Let him wait",b:"and let him be quiet",answer:"Que espere y que se calle.",en:"Let him wait, and let him be quiet."}],
+ 74:[{a:"We have met up to speak",b:"and we have cooked so that they eat",answer:"Nos hemos encontrado para hablar y hemos cocinado para que coman.",en:"We have met up to speak, and we have cooked so that they eat."}],
  75:[{a:"Do it wherever you want",b:"and eat whatever you prefer",answer:"Hazlo donde quieras y come lo que prefieras.",en:"Do it wherever you want, and eat whatever you prefer."}],
- 76:[{a:"There are two people here who speak Spanish",b:"but is there somebody here who speaks Spanish?",answer:"Hay dos personas aquí que hablan español, pero ¿hay alguien aquí que hable español?",en:"There are two people here who speak Spanish, but is there somebody here who speaks Spanish?"}],
- 78:[{a:"I keep speaking",b:"and it is probable that he keeps speaking",answer:"Sigo hablando y es probable que siga hablando.",en:"I keep speaking, and it is probable that he keeps speaking."}],
+ 76:[{a:"There are two people here who speak Spanish",b:"and there is somebody here who wants to speak with you",answer:"Hay dos personas aquí que hablan español y hay alguien aquí que quiere hablar con usted.",en:"There are two people here who speak Spanish, and there is somebody here who wants to speak with you."}],
+ 78:[{a:"I keep speaking",b:"and I want you all to speak with me when you finish selling them",answer:"Sigo hablando y quiero que hablen conmigo cuando terminen de venderlos.",en:"I keep speaking, and I want you all to speak with me when you finish selling them."}],
  79:[{a:"Leave me a message",b:"and hopefully it will be soon",answer:"Déjeme un mensaje y ojalá sea pronto.",en:"Leave me a message, and hopefully it will be soon."}],
- 80:[{a:"The dinner burns on me",b:"and the battery always runs out on me",answer:"La cena se me quema y la batería siempre se me acaba.",en:"The dinner burns on me, and the battery always runs out on me."}],
- 81:[{a:"I don't want it to happen again",b:"but I was hoping he would call me",answer:"No quiero que vuelva a pasar, pero esperaba que me llamara.",en:"I don't want it to happen again, but I was hoping he would call me."}],
- 82:[{a:"It's okay that they find it",b:"but it's not very relevant that they find it",answer:"Está bien que lo encuentren, pero no es muy relevante que lo encuentren.",en:"It's okay that they find it, but it's not very relevant that they find it."}],
- 83:[{a:"If I could cook",b:"I would cook",answer:"Si pudiera cocinar, cocinaría.",en:"If I could cook, I would cook."}],
+ 80:[{a:"The door shuts on me by accident",b:"and the battery always runs out on me",answer:"Se me cierra la puerta y la batería siempre se me acaba.",en:"The door shuts on me by accident, and the battery always runs out on me."}],
+ 81:[{a:"I wanted them to eat with us",b:"but I was hoping he would call me",answer:"Quería que comieran con nosotros, pero esperaba que me llamara.",en:"I wanted them to eat with us, but I was hoping he would call me."}],
+ 82:[{a:"It's okay that they find it",b:"but it's not very relevant that they found it",answer:"Está bien que lo encuentren, pero no es muy relevante que lo encontraran.",en:"It's okay that they find it, but it's not very relevant that they found it."}],
+ 83:[{a:"If I could cook, I would cook",b:"and if we had known, we would have gone",answer:"Si pudiera cocinar, cocinaría, y si hubiéramos sabido, habríamos ido.",en:"If I could cook, I would cook, and if we had known, we would have gone."}],
  84:[{a:"I want you to come",b:"but I don't want you to distract me",answer:"Quiero que vengas, pero no quiero que me distraigas.",en:"I want you to come, but I don't want you to distract me."}],
  85:[{a:"Put it here",b:"but don't put it there",answer:"Póngalo aquí, pero no lo ponga allí.",en:"Put it here, but don't put it there."}],
  87:[{a:"I had to go",b:"but where were you?",answer:"Tenía que ir, pero ¿dónde estabas?",en:"I had to go, but where were you?"}],
- 88:[{a:"He came with wine",b:"and I brought a suit",answer:"Vino con vino y traje un traje.",en:"He came with wine, and I brought a suit."}],
- 89:[{a:"I have four too many",b:"but there are too many houses",answer:"Tengo cuatro de más, pero hay demasiadas casas.",en:"I have four too many, but there are too many houses."}],
+ 88:[{a:"He came with me",b:"but he did not bring anything",answer:"Vino conmigo, pero no trajo nada.",en:"He came with me, but he did not bring anything."}],
+ 89:[{a:"There are too many houses",b:"and too many cars",answer:"Hay demasiadas casas y hay demasiados coches.",en:"There are too many houses, and there are too many cars."}],
  90:[{a:"Now we speak Spanish",b:"and we are Spanish speakers",answer:"Ahora hablamos español y somos hispanohablantes.",en:"Now we speak Spanish, and we are Spanish speakers."}],
 };
 function bankCombine(lesson,upto){
@@ -316,11 +319,37 @@ function learnedTokens(upto){
  collectExamples(range(2,upto)).forEach(function(e){toks(e.es).forEach(function(t){set[norm(t)]=1})});
  return set;
 }
+/* nouns/adjectives: words that follow el, un or una (never object pronouns) in the course */
+var NOUNS=null;
+function nounWords(){
+ if(NOUNS)return NOUNS;
+ NOUNS={};
+ var scan=function(text){
+  var t=String(text).replace(/[¿¡?!.,;:]/g," ").split(/\s+/).filter(Boolean);
+  t.forEach(function(w,i){if(/^(el|un|una)$/i.test(w)&&t[i+1])NOUNS[norm(t[i+1])]=1});
+ };
+ for(var n=2;n<=90;n++){
+  (RULES[n]||[]).forEach(function(r){(r.examples||[]).forEach(function(e){scan(e.es)})});
+  (ATOMIC[n]||[]).forEach(function(a){scan(a[0])});
+ }
+ return NOUNS;
+}
 function makeFix(e,upto,seed){
  var t=toks(e.es),learned=learnedTokens(upto),opts=[];
  t.forEach(function(w,i){
   var k=norm(w);
-  CONFUSE.forEach(function(p){
+  /* lo/la and los/las as object pronouns: the other gender is also correct Spanish when the
+     English does not say which thing or person is meant, so only use that swap when the
+     English names the gender, or when the word is an article / "lo que" */
+  var pronounSwap=false;
+  if(/^(lo|la|los|las)$/.test(k)){
+   var nx=t[i+1]?norm(t[i+1]):"";
+   var articleUse=nx==="que"||!!nounWords()[nx];
+   var genderSaid=/feminine|female|masculine|\bmale\b/i.test(e.en)||
+    (/\b(lo|la)\b/i.test(k)&&/\b(him|her)\b/i.test(e.en)&&!/\bto (him|her)\b/i.test(e.en));
+   pronounSwap=!articleUse&&!genderSaid;
+  }
+  if(!pronounSwap)CONFUSE.forEach(function(p){
    var a=norm(p[0]),b=norm(p[1]);
    if(k===a&&learned[b])opts.push({i:i,wrong:matchCase(w,p[1]),right:w});
    else if(k===b&&learned[a])opts.push({i:i,wrong:matchCase(w,p[0]),right:w});
@@ -348,8 +377,10 @@ function matchCase(model,w){return /^[A-ZÁÉÍÓÚÑ]/.test(model)?w.charAt(0).
    combined, plus one structure the learner already knows from earlier lessons. */
 var CREATE_SKIP={el:1,la:1,los:1,las:1,un:1,una:1,y:1,o:1,de:1,a:1,en:1,que:1,qué:1,es:1,no:1,lo:1,se:1,me:1,te:1,yo:1,él:1,ella:1,tú:1,su:1,mi:1,al:1,del:1,le:1,les:1,nos:1};
 function glossOf(w,upto){
- var k=norm(w);
- for(var n=2;n<=upto;n++){var items=atomicItems(n);for(var i=0;i<items.length;i++){if(items[i].es&&norm(items[i].front)===k)return items[i].back}}
+ var k=norm(w),exact=String(w).toLowerCase();
+ for(var n=2;n<=upto;n++){var items=atomicItems(n);for(var i=0;i<items.length;i++){if(items[i].es&&norm(items[i].front)===k&&String(items[i].front).toLowerCase()===exact)return items[i].back}}
+ /* accent-insensitive fallback */
+ for(var n2=2;n2<=upto;n2++){var items2=atomicItems(n2);for(var j=0;j<items2.length;j++){if(items2[j].es&&norm(items2[j].front)===k)return items2[j].back}}
  return "";
 }
 /* English meaning for a create piece: saved word, small word list, or a verb with a pronoun stuck on (provocarte, verlos) */
@@ -360,7 +391,19 @@ var PIECE_GLOSS={por:"for / by",porque:"because","por qué":"why",con:"with",per
  venden:"they sell",vende:"he/she sells",vendo:"I sell",pasa:"is happening / passes",quiero:"I want",quiere:"wants (he/she/formal you)",
  puedes:"you can",puedo:"I can",puede:"can (he/she)",voy:"I go / I am going",tengo:"I have",vengo:"I come",sabe:"knows",sabes:"you know","español":"Spanish",se:"himself / herself"};
 var PRON_GLOSS={me:"myself / me",te:"you",nos:"us / ourselves",lo:"it / him",la:"it / her",los:"them",las:"them",le:"to him / her",les:"to them",se:"himself / herself"};
-function glossPiece(w,upto){
+/* pieces whose saved meaning belongs to a different word or use */
+var PIECE_CONTEXT={comprado:"bought",compro:"I buy",tomando:"taking",foto:"photo",parece:"it seems",cena:"dinner",quemaba:"was burning",
+ media:"half",comprendo:"I understand",acaba:"runs out / finishes",ido:"gone",distraigas:"you distract (mood)",
+ hicieran:"they did / made (past mood)",coche:"car",carro:"car","español":"Spanish"};
+function glossPiece(w,upto,sentence){
+ var low=String(w).toLowerCase(),sent=String(sentence||"").toLowerCase();
+ if(low==="se")return "himself / herself / themselves (or le/les before lo, la)";
+ if(low==="sé")return "I know";
+ if(low==="creo"&&upto>=51)return "I believe / I think";
+ if(low==="como"&&/\bcomo\s+(te|se|usted|tú)\b/.test(sent))return "how / as";
+ if(low==="cuenta"&&/\b(da|doy|das|damos|dan)\s+cuenta\b/.test(sent))return "in darse cuenta: to realise";
+ if(low==="por"&&/por qu[eé]/.test(sent))return "in por qué: why";
+ if(PIECE_CONTEXT[low])return PIECE_CONTEXT[low];
  if(String(w).toLowerCase()==="si")return "if";
  if(String(w).toLowerCase()==="sí")return "yes";
  var k=norm(w),g=glossOf(w,upto);
@@ -376,6 +419,9 @@ function glossPiece(w,upto){
  return "";
 }
 function pieceIn(sentence,piece){
+ /* sí (yes) and si (if) are different words */
+ var pl=String(piece).toLowerCase();
+ if(pl==="sí"||pl==="si"){var raw=String(sentence).toLowerCase().replace(/[¿¡.,?!]/g," ").split(/\s+/);return raw.indexOf(pl)>=0}
  var ne=" "+norm(sentence)+" ",np=norm(piece);
  if(!np)return false;
  if(ne.indexOf(" "+np+" ")>=0)return true;
@@ -405,7 +451,7 @@ function createTask(lesson,upto,seed,used){
   toks(base.es).forEach(function(w){var k=norm(w);if(CREATE_SKIP[k]||seenP[k])return;seenP[k]=1;content.push(w)});
   if(content.length<2)toks(base.es).forEach(function(w){var k=norm(w);if(k==="es"||seenP[k])return;seenP[k]=1;content.push(w)});
   if(content.length<2)continue;
-  var pieces=shuffle(content,seed+1+b).slice(0,2).map(function(w){return {es:w.toLowerCase(),en:glossPiece(w,upto)}});
+  var pieces=shuffle(content,seed+1+b).slice(0,2).map(function(w){return {es:w.toLowerCase(),en:glossPiece(w,upto,base.es)}});
   /* anchor from an earlier lesson, but only if the model sentence itself uses it with the pieces */
   var baseToks=toks(base.es).map(norm);
   var anchors=ANCHORS.filter(function(a){
@@ -449,6 +495,10 @@ function buildExercises(ns,count,seedBase){
    prompt:q[0],answer:q[1],es:"",en:q[1],track:1}});
  }
  var upto=cur;
+ /* keep this lesson's authored combine for the combine step, so an earlier say/build
+    exercise cannot use up its sentence and push the combine back to an older lesson */
+ var reserved={};
+ if(!isUnit&&COMBINE_BANK[cur])reserved[norm(COMBINE_BANK[cur][0].answer)]=1;
  var curEx=collectExamples(isUnit?list:range(Math.max(2,cur-1),cur)).filter(function(e){return e.track>=Math.max(2,isUnit?first:cur-1)});
  var allEx=collectExamples(range(2,upto));
  var earlier=allEx.filter(function(e){return isUnit?(e.track<first):(e.track<cur-1)});
@@ -458,7 +508,7 @@ function buildExercises(ns,count,seedBase){
  /* only unused sentences: a session never repeats the same sentence */
  function take(pools,pred){
   for(var p=0;p<pools.length;p++){var pool=pools[p];
-   for(var i=0;i<pool.length;i++){var e=pool[i];if(used[norm(e.es)])continue;if(pred&&!pred(e))continue;used[norm(e.es)]=1;return e}}
+   for(var i=0;i<pool.length;i++){var e=pool[i];if(used[norm(e.es)]||reserved[norm(e.es)])continue;if(pred&&!pred(e))continue;used[norm(e.es)]=1;return e}}
   return null;
  }
  /* single words / short chunks of the lessons reached, for "How do you say …?" when sentences run out */
@@ -519,7 +569,7 @@ function buildExercises(ns,count,seedBase){
     var joinable=function(e){return !!combineSplit(e)&&!!englishParts(e.en)};
     e3=take(isUnit?[curSh,earSh,allSh]:[curSh],joinable);
     if(!e3){
-     var cands=allEx.filter(function(e){return joinable(e)&&!used[norm(e.es)]});
+     var cands=allEx.filter(function(e){return joinable(e)&&!used[norm(e.es)]&&!reserved[norm(e.es)]});
      if(cands.length){
       cands.sort(function(a,b){return b.track-a.track});
       var near=cands.filter(function(e){return e.track===cands[0].track});

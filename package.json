@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Complete Spanish A1->B1 course: Language Transfer tracks with a Duolingo-style path, flashcards, grammar trainer and graded readings. No typing exercises \u2014 listen, read, choose.",
+  "description": "Complete Spanish A1->B1 course: Language Transfer tracks with a Duolingo-style path, flashcards, grammar trainer and graded readings. Production practice: say it, build it, combine and create.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
