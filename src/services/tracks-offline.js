@@ -16,7 +16,8 @@ var STALL_MS=45000;
 
 var saved={};        /* lesson number -> saved bytes */
 var selected={};     /* lesson number -> true */
-var running=false, cancelRequested=false, controller=null, listBuilt=false;
+var running=false, cancelRequested=false, controllers=[], listBuilt=false;
+var PARALLEL=3; /* lesson tracks downloaded at the same time */
 
 function size(n){return SIZES[n-1]||0}
 function fmtSize(b){return b>=1e9?(b/1e9).toFixed(2)+" GB":(b/1e6).toFixed(1)+" MB"}
@@ -124,12 +125,12 @@ function isQuotaError(e){
 
 /* Fetch one track with progress; abort if cancelled or if no data arrives for STALL_MS. */
 async function fetchTrack(n,onBytes){
- controller=new AbortController();
+ var controller=new AbortController();controllers.push(controller);
  var stalled=false,timer=null;
  function arm(){clearTimeout(timer);timer=setTimeout(function(){stalled=true;try{controller.abort()}catch(e){}},STALL_MS)}
  try{
   arm();
-  var res=await fetch(trackSrc(n),{signal:controller.signal});
+  var res=await fetch(trackSrc(n),{signal:controller.signal,cache:"no-store"}); /* no-store: the service worker passes it straight through and does not keep a second copy */
   var ct=(res.headers.get("content-type")||"").toLowerCase();
   if(!res.ok||ct.indexOf("text/html")>=0||ct.indexOf("text/plain")>=0)throw new Error("bad response "+res.status);
   var blob;
@@ -143,10 +144,12 @@ async function fetchTrack(n,onBytes){
    blob=new Blob(chunks,{type:"audio/mpeg"});
   }else{blob=await res.blob();onBytes(blob.size)}
   clearTimeout(timer);
+  controllers=controllers.filter(function(c){return c!==controller});
   if(blob.size!==size(n))throw new Error("incomplete file ("+blob.size+" of "+size(n)+" bytes)");
   return blob;
  }catch(e){
   clearTimeout(timer);
+  controllers=controllers.filter(function(c){return c!==controller});
   if(stalled){var se=new Error("stalled");se.stalled=true;throw se}
   throw e;
  }
@@ -179,25 +182,27 @@ async function downloadTracks(list,label){
   setStatus("Not enough free space on this device: this download needs about "+fmtSize(short.need)+", but only about "+fmtSize(Math.max(0,short.free))+" is free. Free up space, or select fewer lessons.");
   renderSummary();renderSelection();return;
  }
- for(var i=0;i<todo.length&&!cancelRequested&&!stopped;i++){
-  var n=todo[i],ok=false,lastErr=null;
+ var partial={}, next=0, netFails=0;
+ function progress(){
+  var cur=doneBytes;Object.keys(partial).forEach(function(k){cur+=partial[k]});
+  cur=Math.min(cur,totalBytes);
+  var active=Object.keys(partial).map(Number).sort(function(a,b){return a-b});
+  setBar(cur/totalBytes,true);
+  setStatus("Downloading "+label+": "+(active.length>1?"lessons ":"lesson ")+active.join(", ")+" · "+doneCount+" of "+todo.length+" done · "+fmtSize(cur)+" of "+fmtSize(totalBytes)+" ("+Math.round(cur/totalBytes*100)+"%)"+(skipped?" · "+skipped+" already saved, skipped":""));
+ }
+ async function one(n){
+  var ok=false,lastErr=null;
   for(var attempt=0;attempt<3&&!ok&&!cancelRequested&&!stopped;attempt++){
    if(attempt)await new Promise(function(r){setTimeout(r,800*attempt)});
-   var base=doneBytes,idx=i;
-   var show=function(got){
-    var cur=Math.min(got,size(n));
-    setBar((base+cur)/totalBytes,true);
-    setStatus("Downloading "+label+": lesson "+n+" ("+(idx+1)+" of "+todo.length+") · "+fmtSize(base+cur)+" of "+fmtSize(totalBytes)+" ("+Math.round((base+cur)/totalBytes*100)+"%)"+(skipped?" · "+skipped+" already saved, skipped":""));
-   };
-   show(0);
+   partial[n]=0;progress();
    try{
-    var blob=await fetchTrack(n,show);
+    var blob=await fetchTrack(n,function(got){partial[n]=Math.min(got,size(n));progress()});
     if(cancelRequested)break;
     try{await idbPut(n,blob)}catch(e){
      if(isQuotaError(e)){stopped="storage";break}
      throw e;
     }
-    saved[n]=blob.size;ok=true;doneBytes+=blob.size;doneCount++;
+    saved[n]=blob.size;ok=true;doneBytes+=blob.size;doneCount++;netFails=0;
     renderSelection();
     var sv=savedNums();setText("tracksSavedSummary",sv.length+" of "+COUNT+" lesson tracks saved on this device.");
    }catch(e){
@@ -206,14 +211,25 @@ async function downloadTracks(list,label){
     if(isQuotaError(e)){stopped="storage";break}
    }
   }
+  delete partial[n];
   if(!ok&&!cancelRequested&&!stopped){
-   failed.push(n);
+   failed.push(n);netFails++;
    /* Network gone: stop instead of failing through every remaining track. */
-   if(navigator.onLine===false||(lastErr&&(lastErr.stalled||lastErr instanceof TypeError))&&failed.length>=2&&failed[failed.length-2]===todo[i-1])stopped="network";
+   if(navigator.onLine===false||((lastErr&&(lastErr.stalled||lastErr instanceof TypeError))&&netFails>=2))stopped="network";
+  }
+  progress();
+ }
+ async function worker(){
+  while(next<todo.length&&!cancelRequested&&!stopped){
+   var n=todo[next++];
+   await one(n);
   }
  }
+ progress();
+ var workers=[];for(var w=0;w<Math.min(PARALLEL,todo.length);w++)workers.push(worker());
+ await Promise.all(workers);
  await loadSaved();
- running=false;controller=null;
+ running=false;controllers=[];
  var svNow=savedNums();
  var left=todo.filter(function(n){return !saved[n]});
  setBar(doneCount/todo.length,false);
@@ -236,7 +252,7 @@ function cancelDownload(){
  if(!running)return;
  cancelRequested=true;
  setStatus("Cancelling…");
- try{if(controller)controller.abort()}catch(e){}
+ controllers.slice().forEach(function(c){try{c.abort()}catch(e){}})
 }
 
 async function removeTracks(list){

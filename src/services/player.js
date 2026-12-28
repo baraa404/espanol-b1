@@ -58,7 +58,7 @@ function refreshDownloadBtn(n){
 }
 function downloadTrack(n){
  var t=TRACKS[n-1],btn=$("btnDownload");btn.disabled=true;btn.textContent="Downloading…";
- fetch(localTrackSrc(n)).then(function(r){if(!r.ok)throw new Error("fetch failed");
+ fetch(localTrackSrc(n),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("fetch failed");
   var total=+r.headers.get("content-length")||t.size;
   if(!r.body||!r.body.getReader)return r.blob();
   var reader=r.body.getReader(),chunks=[],got=0;

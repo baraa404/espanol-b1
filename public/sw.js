@@ -80,13 +80,40 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  e.respondWith((async () => {
+  /* Offline downloads ask with cache: "no-store". They save the file themselves
+     (voice clips into this cache, lesson tracks into IndexedDB), so hand them
+     straight to the network: no cache lookup, and no second copy of a lesson
+     track stored here. If the network fails, fall through to the cache below. */
+  if (req.cache === "no-store") {
+    e.respondWith(fetch(req).catch((err) => {
+      if (req.signal && req.signal.aborted) throw err; // cancelled download: do not start it again
+      return cachedOrNetwork(req, false); // offline: serve a saved copy if there is one, store nothing new
+    }));
+    return;
+  }
+
+  e.respondWith(cachedOrNetwork(req));
+});
+
+/* Exact cache lookup. cache.match(..., { ignoreSearch: true }) scans every
+   stored entry, which took ~200 ms per request once the ~4,050 voice clips
+   were saved, and slowed every download. An exact match is a direct lookup.
+   A URL with a query string still falls back to the same file without it. */
+async function matchCached(cache, req) {
+  const hit = await cache.match(req.url);
+  if (hit) return hit;
+  const url = new URL(req.url);
+  if (!url.search) return undefined;
+  url.search = "";
+  return cache.match(url.href);
+}
+
+async function cachedOrNetwork(req, store = true) {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(req.url, { ignoreSearch: true });
+    const cached = await matchCached(cache, req);
     if (cached && cacheable(req, cached)) return rangeSlice(req, cached);
     if (cached && !cacheable(req, cached)) await cache.delete(req.url);
     const net = await fetch(req.url); // plain GET (no Range) so we cache the full file
-    if (cacheable(req, net)) cache.put(req.url, net.clone());
+    if (store && cacheable(req, net)) cache.put(req.url, net.clone());
     return rangeSlice(req, net);
-  })());
-});
+}
