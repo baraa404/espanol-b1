@@ -209,10 +209,33 @@
   <div id="progressBody"></div>
   <div class="card" id="ttsOfflineCard">
     <h2>Offline word &amp; sentence voices</h2>
-    <p class="meta">Save every word and sentence voice clip from this site on this device, so Hear buttons and examples speak even with no connection. About 37 MB, downloaded once. Lesson audio is saved separately with “Download offline” inside each lesson.</p>
+    <p class="meta">Save every word and sentence voice clip from this site on this device, so Hear buttons and examples speak even with no connection. About 37 MB, downloaded once. Lesson audio is saved separately, below or with “Download offline” inside each lesson.</p>
     <div class="row"><button class="btn primary" id="btnTtsDownload">Download all voice clips</button></div>
     <div class="tts-progress hidden" id="ttsProgressWrap" aria-hidden="true"><i id="ttsProgressBar"></i></div>
     <p class="meta" id="ttsDownloadStatus" role="status">Checking what is saved…</p>
+  </div>
+  <div class="card" id="tracksOfflineCard">
+    <h2>Offline lesson tracks</h2>
+    <p class="meta">Save the lesson audio on this device so lessons play with no connection. Download all 90 tracks at once, or tick the lessons (or whole units) you want and download just those. Tracks already saved are skipped and marked “Saved ✓”.</p>
+    <p class="meta" id="tracksSavedSummary" role="status">Checking what is saved…</p>
+    <div class="row">
+      <button class="btn primary" id="btnTracksAll">Download all lesson tracks</button>
+      <button class="btn" id="btnTracksSelected" disabled>Download selected</button>
+      <button class="btn danger hidden" id="btnTracksCancel">Cancel</button>
+    </div>
+    <div class="tts-progress hidden" id="tracksProgressWrap" aria-hidden="true"><i id="tracksProgressBar"></i></div>
+    <p class="meta" id="tracksDownloadStatus" role="status"></p>
+    <details class="tp-details" id="tracksPickDetails">
+      <summary>Choose lessons to download</summary>
+      <div class="row tp-tools">
+        <button class="btn" id="btnTracksSelectAll">Select all</button>
+        <button class="btn" id="btnTracksClear">Clear selection</button>
+        <button class="btn danger" id="btnTracksRemove" disabled>Remove selected saved tracks</button>
+      </div>
+      <p class="meta" id="tracksSelectionSummary">No lessons selected.</p>
+      <div class="track-pick" id="tracksPickList"></div>
+    </details>
+    <div class="row"><button class="btn danger" id="btnTracksRemoveAll" disabled>Remove all saved tracks</button></div>
   </div>
   <div class="card">
     <h2>Backup your progress</h2>

@@ -8,6 +8,7 @@ import { openUnitTest, buildExercises } from "./features/study.js";
 import { initGrammar, getConjQuestion } from "./features/grammar.js";
 import { bindProgress } from "./features/progress.js";
 import { bindTtsOffline } from "./services/tts-offline.js";
+import { bindTracksOffline } from "./services/tracks-offline.js";
 import { renderReadingList, openReading } from "./features/reading.js";
 import { TRACKS, DATA, RULES, ATOMIC } from "./data/course-data.js";
 import { READINGS, THEMES, UNITS } from "./data/content.js";
@@ -29,7 +30,7 @@ function bindWelcome() {
 
 function init() {
   state.audio = $("audio");
-  bindLessonEvents(); bindProgress(); bindTtsOffline(); initGrammar(); bindWelcome();
+  bindLessonEvents(); bindProgress(); bindTtsOffline(); bindTracksOffline(); initGrammar(); bindWelcome();
   $$(".navtab").forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
   $("testBack").onclick = function () { showView("path"); };
   $("readingBack").onclick = function () {

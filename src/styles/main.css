@@ -292,3 +292,17 @@ table.conj th{background:var(--soft);color:var(--mut);font-size:12px}
 
 .tts-progress{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
 .tts-progress i{display:block;height:100%;width:0;background:#58cc02;transition:width .2s}
+
+/* offline lesson tracks (Progress) */
+.tp-details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.tp-details>summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:6px 0;min-height:32px}
+.tp-tools{margin-top:6px}
+.track-pick{max-height:420px;overflow:auto;border:2px solid var(--line);border-radius:14px;margin-top:8px;padding:4px 10px;-webkit-overflow-scrolling:touch}
+.tp-unit{padding:4px 0}
+.tp-unit-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 2px;font-size:14px;cursor:pointer}
+.tp-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:8px 2px 8px 18px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;min-height:40px}
+.tp-unit input,.tp-row input{width:20px;height:20px;accent-color:#58cc02;margin:0}
+.tp-name{min-width:0}
+.tp-size{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.tp-saved{font-size:12px;font-weight:800;color:var(--green-d);white-space:nowrap;min-width:0}
+.tp-row.is-saved .tp-name{color:var(--mut)}

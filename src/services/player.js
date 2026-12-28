@@ -16,6 +16,15 @@ function idbGet(k){return idb().then(function(db){return new Promise(function(re
 var AUDIO_VERSION=2;
 function idbPut(k,v){return idb().then(function(db){return new Promise(function(res,rej){
  var rq=db.transaction("audio","readwrite").objectStore("audio").put({v:AUDIO_VERSION,blob:v},k);rq.onsuccess=function(){res()};rq.onerror=function(){rej(rq.error)}})})}
+/* Shared with the Progress page bulk download, so both save tracks the same way. */
+function idbSavedSizes(){return idb().then(function(db){return new Promise(function(res,rej){
+ var out={},rq=db.transaction("audio").objectStore("audio").openCursor();
+ rq.onsuccess=function(){var c=rq.result;if(!c){res(out);return}
+  var v=c.value;if(v&&v.v===AUDIO_VERSION&&v.blob&&v.blob.size)out[c.key]=v.blob.size;
+  c.continue()};
+ rq.onerror=function(){rej(rq.error)}})})}
+function idbDelete(k){return idb().then(function(db){return new Promise(function(res,rej){
+ var rq=db.transaction("audio","readwrite").objectStore("audio").delete(k);rq.onsuccess=function(){delete blobCache[k];res()};rq.onerror=function(){rej(rq.error)}})})}
 function loadTrackAudio(n,streamOK){
  var t=TRACKS[n-1];
  function useBlob(blob){
@@ -125,4 +134,4 @@ function refreshUpcoming(){
  var reached=Math.max(state.curSeg,0);
  state.segEls.forEach(function(el,i){el.classList.toggle("upcoming", i>reached && !state.revealed[i])});
 }
-export {downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};
+export {idbGet, idbPut, idbDelete, idbSavedSizes, localTrackSrc, downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};
