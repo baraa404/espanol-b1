@@ -411,7 +411,7 @@ table.conj th{background:var(--ios-fill);color:var(--ios-secondary)}
 .tp-row{border-bottom:.5px solid var(--ios-sep)}
 .tp-unit input,.tp-row input{accent-color:var(--ios-green)}
 .tp-saved{color:var(--ios-tint)}
-textarea#ioBox{font-size:13px}
+textarea#ioBox, #view-settings input, #view-settings textarea, #view-settings select{font-size:16px}
 
 /* ---------- Toast ---------- */
 .toast{
