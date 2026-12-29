@@ -72,7 +72,7 @@ function renderTranscript(n){
  var segs=DATA[n]||[];state.flat=[];state.curSeg=-1;state.curWord=-1;state.loopSeg=-1;
  state.tryHandled={};state.revealed={};state.trySeg=-1;state.segStart=[];
  var tb=$("tryPop");if(tb)tb.classList.add("hidden");
- document.body.classList.toggle("try-on",!!state.tryMode);
+ document.body.classList.toggle("try-on",!!state.tryMode&&n!==1);
  var html="";
  segs.forEach(function(seg,si){
   var who=seg[0]?"Student":"Teacher";
@@ -112,7 +112,7 @@ function updatePlayerUI(force){
  }
  /* Pause & Try: stop AFTER the teacher fully finishes (last word + grace),
     rewound to the exact start of the student's answer — so the teacher is never cut off. */
- if(state.tryMode&&state.loopSeg<0&&!state.audio.paused&&state.curSeg>=0){
+ if(state.track!==1&&state.tryMode&&state.loopSeg<0&&!state.audio.paused&&state.curSeg>=0){
   var segsT=DATA[state.track]||[],curS=segsT[state.curSeg],nxtS=segsT[state.curSeg+1];
   var teacherEnd=curS?Math.max(curS[3],(curS[4]&&curS[4].length)?curS[4][curS[4].length-1][2]:0):0;
   if(curS&&nxtS&&curS[0]===0&&nxtS[0]===1&&curS[1]!=="es"&&nxtS[1]!=="en"&&!state.tryHandled[state.curSeg+1]&&t>=teacherEnd+0.12){

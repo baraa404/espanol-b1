@@ -48,8 +48,8 @@ export function award(key, amt, label) {
   db.XP.awarded[key] = 1; db.XP.xp += amt; saveXP(); updateTopChips();
   toast("+" + amt + " XP" + (label ? " — " + label : "")); return amt;
 }
-export function dueCount() { const t = todayStr(); let c = 0; for (const k in db.SRS) { if (db.SRS[k].due && db.SRS[k].due <= t) c++; } return c; }
-export function knownCount() { let c = 0; for (const k in db.SRS) { if (db.SRS[k].box >= 3) c++; } return c; }
+export function dueCount() { const t = todayStr(); let c = 0; for (const k in db.SRS) { if (k.indexOf("a1|") !== 0 && db.SRS[k].due && db.SRS[k].due <= t) c++; } return c; }
+export function knownCount() { let c = 0; for (const k in db.SRS) { if (k.indexOf("a1|") !== 0 && db.SRS[k].box >= 3) c++; } return c; }
 export function updateTopChips() {
   const x = $("xpChip"), s = $("streakChip"), d = $("dueChip"); if (!x) return;
   const streak = streakCount();

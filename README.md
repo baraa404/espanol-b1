@@ -18,7 +18,8 @@ npm run build      # production build in dist/
 npm run preview    # serve the build on http://127.0.0.1:4173
 ```
 
-Lessons are a 5-step loop — Listen → Learn → Words → Practice → Finish.
+Lesson 1 is an audio-only introduction; listening to it unlocks lesson 2.
+Lessons 2–90 are a 5-step loop — Listen → Learn → Words → Practice → Finish.
 A first visit shows a short welcome. Path nodes stay locked until the
 previous lesson is finished (practice needs 7/10). **Pause & Try** (on by
 default) pauses right after the teacher finishes each prompt and pops up a

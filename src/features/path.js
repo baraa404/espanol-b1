@@ -22,8 +22,8 @@ function renderPath(){
   var resume=db.last&&db.last!==next&&unlocked(db.last)&&!isTrackDone(db.last);
   var btnLabel=started?("Continue lesson "+next+" →"):("Start lesson 1 →");
   $("todayCard").innerHTML="<div class=\"today\"><h2>"+(started?"Up next":"Start here")+"</h2><div class=\"meta\"><b>"+esc(lessonTitle(next))+"</b> · "+UNITS[unitOf(next)].cefr+" · " +
-   Math.round(TRACKS[next-1].dur/60*10)/10+" min listen + rules + words + practice</div>"+
-   "<p class=\"hint\" style=\"margin:8px 0 0\">Each lesson has 5 steps: Listen → Learn → Words → Practice → Finish. Practice needs 70% to complete the lesson.</p>"+
+   Math.round(TRACKS[next-1].dur/60*10)/10+(next===1?" min · introduction, listen only</div>":" min listen + rules + words + practice</div>")+
+   "<p class=\"hint\" style=\"margin:8px 0 0\">"+(next===1?"Just listen to the introductory track to unlock lesson 2.":"Each lesson from lesson 2 has 5 steps: Listen → Learn → Words → Practice → Finish. Practice needs 70% to complete the lesson.")+"</p>"+
    "<button class=\"btn primary\" id=\"btnToday\">"+btnLabel+"</button>"+
    (resume?" <button class=\"btn\" id=\"btnLast\">Back to lesson "+db.last+" (where you left off)</button>":"")+"</div>";
   $("btnToday").onclick=function(){openLesson(next)};

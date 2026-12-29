@@ -899,7 +899,7 @@ function openUnitTest(ui){
  showView("test");
  var exs=buildExercises(ns,10,100+ui);
  $("testBox").innerHTML="<p class=\"kicker\">Unit "+(ui+1)+" test · "+u.cefr+"</p><h1 style=\"font-size:24px;margin:2px 0 4px\">"+esc(u.title)+"</h1>"+
-  "<p class=\"meta\">10 exercises from lessons "+u.from+"–"+u.to+": say it, build it, combine and create. Get 7+ to pass — no pressure, retry anytime.</p><div id=\"testQuiz\"></div>";
+  "<p class=\"meta\">10 exercises from lessons "+Math.max(2,u.from)+"–"+u.to+": say it, build it, combine and create. Get 7+ to pass — no pressure, retry anytime.</p><div id=\"testQuiz\"></div>";
  renderQuiz($("testQuiz"),exs,{title:"Unit "+(ui+1)+" test",retryWrong:false,doneTitle:"Test finished",doneLabel:"See result",skipDoneScreen:true,intro:PRACTICE_INTRO,
   onDone:function(st){
    var passed=st.pct>=70;

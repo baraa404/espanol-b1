@@ -5,7 +5,7 @@ import {$, $$, esc, norm, shuffle, toast, todayStr} from "../lib/utils.js";
 /* ---------- Flashcards home ---------- */
 function unlockedAtomic(){
  var max=reachedLesson();
- return allAtomic().filter(function(it){return it.track&&it.track<=max});
+ return allAtomic().filter(function(it){return it.track&&it.track!==1&&it.track<=max});
 }
 function unlockedThemes(){
  var max=reachedLesson();
@@ -21,7 +21,7 @@ function renderFlashView(){
  var all=studyPool();
  var due=all.filter(function(it){var e=db.SRS[it.id];return e&&e.due&&e.due<=todayStr()});
  var fresh=all.filter(function(it){return !db.SRS[it.id]});
- var lockedLeft=allAtomic().length+allThemesItems().length-all.length;
+ var lockedLeft=allAtomic().filter(function(it){return it.track!==1}).length+allThemesItems().length-all.length;
  $("flashDueInfo").textContent=due.length+" due today · "+fresh.length+" new from lessons you have reached · "+knownCount()+" known (box 3+) · "+all.length+" words available"+(lockedLeft>0?" · "+lockedLeft+" still locked":"");
  if(!$("btnStudyDue").dataset.bound){
   $("btnStudyDue").dataset.bound=1;
@@ -40,7 +40,7 @@ function renderFlashView(){
     });
     sess=sess.concat(nw.slice(0,15-sess.length));
    }
-   if(!sess.length){toast(poolNow.length?"Nothing due and nothing new — you're caught up!":"Finish lesson 1 to unlock your first cards.");return}
+   if(!sess.length){toast(poolNow.length?"Nothing due and nothing new — you're caught up!":"Listen to lesson 1 to unlock your first cards.");return}
    renderFlash($("flashMain"),shuffle(sess),{doneLabel:"Back to flashcards",onDone:function(){renderFlashView()}});
    $("flashMain").scrollIntoView({behavior:"smooth"});
   };
@@ -85,7 +85,7 @@ function renderVocabBrowse(q){
   var st=srsStatus(it);
   return "<div class=\"word-row\"><span lang=\""+(it.es?"es":"en")+"\"><b>"+esc(it.front)+"</b> <span class=\"st st-"+st[0]+"\">"+st[1]+"</span></span>"+
    "<span class=\"w-en\">"+esc(it.back)+(it.es?" <button class=\"speak-sm\" data-speak=\""+esc(it.es)+"\" style=\"margin-left:6px\">▶</button>":"")+"</span></div>"}).join("")
-  ||"<p class=\"meta\">"+(all.length?"No words match.":"No words yet — start lesson 1 on the Path.")+"</p>";
+  ||"<p class=\"meta\">"+(all.length?"No words match.":"No words yet — listen to the introduction in lesson 1 on the Path.")+"</p>";
  bindSpeak($("vocabList"));
  if(!flashBoundSearch){flashBoundSearch=true;
   $("vocabSearch").addEventListener("input",function(){renderVocabBrowse(this.value)})}

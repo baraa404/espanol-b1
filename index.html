@@ -74,7 +74,8 @@
 <!-- ============ PATH (home) ============ -->
 <section id="view-path" class="view">
   <h1>Your path to B1</h1>
-  <p class="sub">Start from zero. 90 Language Transfer lessons, in order. Each lesson has 5 steps:
+  <p class="sub">Start from zero. 90 Language Transfer lessons, in order. Lesson 1 is an introduction: just listen to the track.
+  Lessons 2–90 have 5 steps:
   <b>Listen → Learn → Words → Practice → Finish</b>. Later lessons stay locked until you finish the one before.
   Words, grammar drills and readings unlock as you go.</p>
   <div id="cefrWrap"></div>
@@ -111,6 +112,10 @@
       </div>
       <p class="hint" id="audioHint">Pause &amp; Try is on: the track pauses before each answer — build it yourself out loud, then tap Play to check. Tap any dotted-underlined Spanish word for its meaning.</p>
 
+    </div>
+    <div id="introFinish" class="hidden" style="margin:16px 0 20px">
+      <p class="hint" id="introStatus" style="margin:0"></p>
+      <button class="continue-btn" id="btnIntroFinish" style="margin-top:8px" disabled>Finish introduction and open lesson 2 →</button>
     </div>
     <div id="transcript"></div>
     <button class="continue-btn" id="btnToLearn">Continue: Learn the rules →</button>
@@ -346,6 +351,7 @@
     <p class="kicker">Complete beginner · A1 to B1</p>
     <h1 id="welcomeTitle">Start from zero</h1>
     <p>This course takes you from your first Spanish words to B1. You do not need any Spanish yet. Follow the path in order — one lesson at a time.</p>
+    <p><b>Start with lesson 1.</b> It is an introduction: just listen to the track to unlock lesson 2. From lesson 2 onward, each lesson has these steps:</p>
     <ol class="welcome-steps">
       <li><b>Listen</b> to the audio. Pause &amp; Try stops before answers so you can speak first.</li>
       <li><b>Learn</b> the short written rules.</li>
