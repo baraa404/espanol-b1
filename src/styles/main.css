@@ -314,3 +314,10 @@ html:where([data-appearance="dark"]){background:#0e1824}
 #appearanceCard .appearance-options .btn[aria-pressed="true"]{background:var(--green);border-color:var(--green-d);color:#fff;box-shadow:0 3px 0 var(--green-d)}
 #appearanceCard .appearance-options .btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media(max-width:350px){#appearanceCard .appearance-options .btn svg{display:none}}
+
+/* Floating pause/resume control for the Listen step */
+.floating-play{position:fixed;right:max(16px,calc((100vw - 680px) / 2 + 16px),env(safe-area-inset-right,0px));bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:52px;padding:8px 18px 8px 14px;border:2px solid var(--green-d);border-radius:99px;background:var(--green);color:#fff;font-size:15px;font-weight:800;line-height:1;box-shadow:0 4px 0 var(--green-d),0 8px 22px rgba(10,20,30,.22);touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.floating-play svg{flex:none}
+.floating-play:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-d),0 4px 12px rgba(10,20,30,.18)}
+.floating-play:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap.has-floating-play{padding-bottom:calc(var(--navh) + 108px + env(safe-area-inset-bottom,0px))}

@@ -6,6 +6,7 @@ import { showView } from "./router.js";
 import { bindLessonEvents, openLesson, goStep } from "./features/lesson.js";
 import { openUnitTest, buildExercises } from "./features/study.js";
 import { initGrammar, getConjQuestion } from "./features/grammar.js";
+import { bindFloatingPlayer } from "./features/floating-player.js";
 import { bindProgress } from "./features/progress.js";
 import { bindTtsOffline } from "./services/tts-offline.js";
 import { bindTracksOffline } from "./services/tracks-offline.js";
@@ -39,6 +40,7 @@ function init() {
     renderReadingList();
   };
   renderReadingList();
+  bindFloatingPlayer();
   updateTopChips();
   showView("path");
   if (needsWelcome()) showWelcome();
