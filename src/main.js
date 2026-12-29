@@ -45,9 +45,12 @@ function init() {
   showView("path");
   if (needsWelcome()) showWelcome();
   if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
+    var registerSW = function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
-    });
+    };
+    /* The Next.js client boot can run after the load event, so register now if the page is already loaded. */
+    if (document.readyState === "complete") registerSW();
+    else window.addEventListener("load", registerSW);
   }
   /* deep links: ?go=lesson&n=2&step=practice | ?go=grammar|flash|reading|progress|test&u=0 */
   try {
