@@ -44,7 +44,7 @@ function init() {
   updateTopChips();
   showView("path");
   if (needsWelcome()) showWelcome();
-  if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
@@ -78,4 +78,5 @@ function init() {
   window.EspanolApp = { TRACKS, DATA, RULES, ATOMIC, READINGS, THEMES, VERBS, PERSONS,
     conjugate, buildExercises, state, db, getConjQuestion, openLesson, showView };
 }
-document.addEventListener("DOMContentLoaded", init);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();

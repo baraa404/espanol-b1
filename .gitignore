@@ -5,3 +5,6 @@ dist/
 # generated voice clips and lesson audio are committed so the site needs no API key
 scripts/out/
 .agents/
+.next/
+out/
+next-env.d.ts

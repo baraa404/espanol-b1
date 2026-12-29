@@ -13,9 +13,9 @@ Audio & transcripts © Language Transfer
 
 ```bash
 npm install
-npm run dev        # http://127.0.0.1:5173
-npm run build      # production build in dist/
-npm run preview    # serve the build on http://127.0.0.1:4173
+npm run dev        # Next.js dev server, http://localhost:3000
+npm run build      # static Next.js export in dist/
+npm start          # serve the export from dist/
 ```
 
 Lesson 1 is an audio-only introduction; listening to it unlocks lesson 2.
@@ -67,7 +67,11 @@ every word and sentence clip for offline playback.
 
 ## Structure
 
-- `index.html` — app shell (all views)
+- Next.js (App Router) static export: `next.config.mjs` sets `output: "export"` and writes `dist/`
+- `app/layout.jsx` — document head, appearance script, course stylesheet
+- `app/page.jsx` + `app/course-markup.html` — the course markup (the old index.html body, unchanged)
+- `app/course-boot.jsx` — client component that starts `src/main.js` after the markup is on the page
+- `public/appearance.js` — Light / Dark / System, runs before paint
 - `src/main.js` — boot, navigation wiring, deep links (`?go=lesson&n=2&step=practice`)
 - `src/router.js` — view switching
 - `src/lib/` — utils, shared state, progress/XP/flashcard store, TTS, conjugation engine

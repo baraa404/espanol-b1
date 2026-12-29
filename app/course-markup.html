@@ -1,65 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#58cc02">
-<script>
-(function () {
-  var key = "esb1-appearance";
-  var root = document.documentElement;
-  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  function valid(v) { return v === "light" || v === "dark" || v === "system"; }
-  var choice = "system";
-  try { var saved = localStorage.getItem(key); if (valid(saved)) choice = saved; } catch (e) {}
-
-  function apply() {
-    var dark = choice === "dark" || (choice === "system" && !!mq && mq.matches);
-    var scheme = dark ? "dark" : "light";
-    root.setAttribute("data-appearance", scheme);
-    root.style.colorScheme = scheme;
-    document.querySelector('meta[name="color-scheme"]').setAttribute("content", scheme);
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0e1824" : "#ffffff");
-    var buttons = document.querySelectorAll("[data-appearance-choice]");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute("data-appearance-choice") === choice));
-    }
-  }
-  apply();
-
-  function onSystemChange() { if (choice === "system") apply(); }
-  if (mq) {
-    if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
-    else if (mq.addListener) mq.addListener(onSystemChange);
-  }
-  window.addEventListener("storage", function (e) {
-    if (e.key === key || e.key === null) {
-      choice = valid(e.newValue) ? e.newValue : "system";
-      apply();
-    }
-  });
-  document.addEventListener("DOMContentLoaded", function () {
-    apply();
-    var buttons = document.querySelectorAll("[data-appearance-choice]");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener("click", function () {
-        choice = this.getAttribute("data-appearance-choice");
-        try { localStorage.setItem(key, choice); } catch (e) {}
-        apply();
-      });
-    }
-  });
-})();
-</script>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇪🇸</text></svg>">
-<title>Español B1 — Start from zero, A1 to B1</title>
-
-</head>
-<body>
 <header class="topbar">
   <div class="brand">Español <span>B1</span><small>A1 → B1</small></div>
   <div class="topstats">
@@ -365,7 +303,3 @@
   </div>
 </div>
 <audio id="audio" preload="metadata"></audio>
-
-<script type="module" src="/src/main.js"></script>
-</body>
-</html>

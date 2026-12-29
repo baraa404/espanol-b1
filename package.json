@@ -5,14 +5,16 @@
   "type": "module",
   "description": "Complete Spanish A1->B1 course: Language Transfer tracks with a Duolingo-style path, flashcards, grammar trainer and graded readings. Production practice: say it, build it, combine and create.",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "next dev",
+    "build": "next build",
     "extract-data": "node scripts/extract-data.mjs",
     "tts": "node scripts/generate-tts.mjs",
-    "audio": "node scripts/download-audio.mjs"
+    "audio": "node scripts/download-audio.mjs",
+    "start": "npx --yes serve dist"
   },
-  "devDependencies": {
-    "vite": "^6.0.0"
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
