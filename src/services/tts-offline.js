@@ -24,6 +24,18 @@ function clipKey(url){
 }
 async function savedState(){
  var urls=clipUrls();
+ if(window.EspanolNative&&typeof window.EspanolNative.listSavedTtsClips==="function"){
+  var list=JSON.parse(window.EspanolNative.listSavedTtsClips()||"[]");
+  var haveNative={};
+  for(var j=0;j<list.length;j++)haveNative[list[j]]=1;
+  var savedNative=0,missingNative=[];
+  for(var k=0;k<urls.length;k++){
+   var fname=clipKey(urls[k]).split("/").pop();
+   if(haveNative[fname])savedNative++;
+   else missingNative.push(urls[k]);
+  }
+  return {urls:urls,saved:savedNative,missing:missingNative,bytes:0,native:true};
+ }
  if(!("caches" in window))return {urls:urls,saved:0,missing:urls,bytes:0,unsupported:true};
  /* One keys() pass per cache. Matching every clip one by one is far too slow
     once thousands of clips are stored, and left the button on "Downloading 100%". */
@@ -47,11 +59,11 @@ async function savedState(){
  }
  var saved=0,missing=[];
  for(var u=0;u<urls.length;u++){
-  var k=clipKey(urls[u]);
-  if(have[k])saved++;
+  var key=clipKey(urls[u]);
+  if(have[key])saved++;
   else missing.push(urls[u]);
  }
- return {urls:urls,saved:saved,missing:missing,bytes:0};
+ return {urls:urls,saved:saved,missing:missing,bytes:0,native:false};
 }
 async function refreshTtsOfflineStatus(){
  if(running)return;
@@ -59,15 +71,17 @@ async function refreshTtsOfflineStatus(){
  try{
   var st=await savedState();
   if(st.unsupported){setStatus("This browser cannot store files for offline use.");btn.disabled=true;return}
-  btn.disabled=false;
   if(!st.missing.length){
+   btn.disabled=!!st.native;
    btn.textContent="Saved offline ✓";
-   setStatus("All "+st.urls.length+" voice clips are saved on this device"+(savedBytes()?" ("+mb(savedBytes())+")":"")+". They play offline.");
+   setStatus("All "+st.urls.length+" voice clips are saved on this device"+(!st.native&&savedBytes()?" ("+mb(savedBytes())+")":"")+". They play offline.");
    setBar(1,false);
   }else if(st.saved){
-   btn.textContent="Download the remaining voice clips";
-   setStatus(st.saved+" of "+st.urls.length+" voice clips are saved. "+st.missing.length+" still need downloading.");
+   btn.disabled=false;
+   btn.textContent="Download "+st.missing.length+" remaining voice "+(st.missing.length===1?"clip":"clips");
+   setStatus(st.saved+" of "+st.urls.length+" voice clips are saved on this device. "+st.missing.length+" new "+(st.missing.length===1?"clip":"clips")+" can be downloaded when you have Wi-Fi.");
   }else{
+   btn.disabled=false;
    btn.textContent="Download all voice clips";
    setStatus("Not saved yet. "+st.urls.length+" voice clips.");
   }
@@ -80,7 +94,7 @@ async function downloadAllTts(){
  try{
   var st=await savedState();
   if(st.unsupported)throw new Error("unsupported");
-  var cache=await caches.open(CACHE); /* same cache the service worker serves */
+  var cache=st.native?null:await caches.open(CACHE); /* in APK, LocalWebAssetResolver saves clips directly to disk */
   var todo=st.missing,total=st.urls.length,done=total-todo.length,bytes=st.bytes,idx=0,failed=0;
   if(todo.length){
    btn.textContent="Downloading…";
@@ -93,7 +107,9 @@ async function downloadAllTts(){
       var ct=(res.headers.get("content-type")||"").toLowerCase();
       if(!res.ok||ct.indexOf("text/html")>=0)throw new Error("bad response "+res.status);
       var blob=await res.blob();
-      await cache.put(url,new Response(blob,{headers:{"Content-Type":blob.type||"audio/mp4","Content-Length":String(blob.size),"Accept-Ranges":"bytes"}}));
+      if(cache){
+       await cache.put(url,new Response(blob,{headers:{"Content-Type":blob.type||"audio/mp4","Content-Length":String(blob.size),"Accept-Ranges":"bytes"}}));
+      }
       bytes+=blob.size;
       return true;
      }catch(e){await new Promise(function(r){setTimeout(r,600*(attempt+1))})}
@@ -116,8 +132,10 @@ async function downloadAllTts(){
   if(!after.missing.length){
    setBar(1,false);
    btn.textContent="Saved offline ✓";
-   if(bytes)rememberBytes(bytes);
-   setStatus("Done. All "+after.urls.length+" voice clips are saved on this device"+(bytes?" ("+mb(bytes)+")":"")+". They play offline.");
+   if(!after.native&&bytes)rememberBytes(bytes);
+   setStatus("Done. All "+after.urls.length+" voice clips are saved on this device"+(!after.native&&bytes?" ("+mb(bytes)+")":"")+". They play offline.");
+   running=false;btn.disabled=!!after.native;
+   return;
   }else{
    btn.textContent="Retry download";
    setStatus("Download incomplete: "+after.missing.length+" of "+after.urls.length+" clips could not be saved. Check your connection and tap Retry download. Clips already saved are kept.");

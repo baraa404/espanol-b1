@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_green">#58CC02</color>
+    <color name="splash_bg">#000000</color>
+    <color name="splash_text">#F2F2F7</color>
+    <color name="splash_muted">#98989F</color>
+    <color name="splash_track">#242426</color>
+    <color name="splash_btn_bg">#1C1C1E</color>
+    <color name="launcher_bg">#0E1824</color>
+</resources>

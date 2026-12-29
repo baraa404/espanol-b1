@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Español B1</string>
+    <string name="app_subtitle">Complete Spanish Course · A1 → B1</string>
+    <string name="status_checking">Checking for updates…</string>
+    <string name="status_offline">Offline — opening saved course…</string>
+    <string name="status_loading">Loading course…</string>
+    <string name="skip_offline">Open offline now</string>
+</resources>

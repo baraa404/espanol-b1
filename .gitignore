@@ -8,3 +8,13 @@ scripts/out/
 .next/
 out/
 next-env.d.ts
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/web/
+android/local.properties
+android/*.jks
+android/*.keystore
+android/keystore.properties
+android/release/
+

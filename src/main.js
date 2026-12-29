@@ -55,7 +55,7 @@ function init() {
   updateTopChips();
   showView("path");
   if (needsWelcome()) showWelcome();
-  if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+  if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator && !window.EspanolNative) {
     var registerSW = function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     };

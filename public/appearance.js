@@ -13,6 +13,11 @@
     root.style.colorScheme = scheme;
     document.querySelector('meta[name="color-scheme"]').setAttribute("content", scheme);
     document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#000000" : "#f2f2f7");
+    try {
+      if (window.EspanolNative && typeof window.EspanolNative.setAppearance === "function") {
+        window.EspanolNative.setAppearance(dark);
+      }
+    } catch (e) {}
     var buttons = document.querySelectorAll("[data-appearance-choice]");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute("data-appearance-choice") === choice));

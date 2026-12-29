@@ -87,3 +87,31 @@ every word and sentence clip for offline playback.
 needs no backend. Progress lives in `localStorage` under the same keys
 as the single-file version (`cs-progress`, `esb1-*`), so progress and
 downloaded tracks carry over when the build is served from the same origin.
+
+## Android APK (offline-first with automatic website updates)
+
+`android/` contains a lightweight Android WebView app (`com.baraa404.espanolb1`)
+that pre-packages the web app shell plus all 4,050 TTS voice clips (~40 MB APK)
+so it works offline right after install.
+
+- **Automatic updates without rebuilding the APK:** `npm run build` runs
+  `scripts/generate-app-manifest.mjs`, writing `dist/app-manifest.json` with a
+  content hash for every app-shell file. On launch, the APK shows a native
+  loading screen and checks `https://espanol-b1.pages.dev/app-manifest.json`
+  with strict timeouts (3.5s connect/read, 5s manifest deadline, 25s update
+  deadline, plus an "Open offline now" button after 2s).
+- **Offline fallback:** If offline, slow, or unchanged, it opens the existing
+  local bundle immediately. When the website updates, it downloads only changed
+  files, verifies their SHA-256 hashes, swaps atomically, and serves everything
+  on the same real origin so `localStorage` progress and IndexedDB lesson tracks
+  stay intact.
+- **Rebuild the APK:**
+
+```bash
+npm run android:apk
+# or override the site URL:
+SITE_URL=https://your-domain.example npm run android:apk
+```
+
+The signed APK is written to `android/release/espanol-b1.apk`.
+
