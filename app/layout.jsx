@@ -1,4 +1,5 @@
 import "../src/styles/main.css";
+import "../src/styles/ios.css";
 
 export const metadata = {
   title: "Español B1 — Start from zero, A1 to B1",
@@ -19,7 +20,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#58cc02",
+  themeColor: "#f2f2f7",
 };
 
 export default function RootLayout({ children }) {

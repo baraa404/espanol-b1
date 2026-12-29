@@ -21,12 +21,13 @@ function renderPath(){
   var started=hasStarted();
   var resume=db.last&&db.last!==next&&unlocked(db.last)&&!isTrackDone(db.last);
   var btnLabel=started?("Continue lesson "+next+" →"):("Start lesson 1 →");
-  $("todayCard").innerHTML="<div class=\"today\"><h2>"+(started?"Up next":"Start here")+"</h2><div class=\"meta\"><b>"+esc(lessonTitle(next))+"</b> · "+UNITS[unitOf(next)].cefr+" · " +
-   Math.round(TRACKS[next-1].dur/60*10)/10+(next===1?" min · introduction, listen only</div>":" min listen + rules + words + practice</div>")+
-   "<p class=\"hint\" style=\"margin:8px 0 0\">"+(next===1?"Just listen to the introductory track to unlock lesson 2.":"Each lesson from lesson 2 has 5 steps: Listen → Learn → Words → Practice → Finish. Practice needs 70% to complete the lesson.")+"</p>"+
-   "<button class=\"btn primary\" id=\"btnToday\">"+btnLabel+"</button>"+
-   (resume?" <button class=\"btn\" id=\"btnLast\">Back to lesson "+db.last+" (where you left off)</button>":"")+"</div>";
-  $("btnToday").onclick=function(){openLesson(next)};
+  $("todayCard").innerHTML="<div class=\"today\"><div class=\"today-text\"><span class=\"today-kicker\">"+(started?"Continue · Lesson ":"Start here · Lesson ")+next+"</span>"+
+   "<span class=\"today-title\">"+esc(lessonName(next))+"</span>"+
+   "<span class=\"today-meta\">"+(next===1?"Introduction · listen only":Math.round(TRACKS[next-1].dur/60)+" min · "+UNITS[unitOf(next)].cefr)+"</span></div>"+
+   "<button class=\"today-go\" id=\"btnToday\" aria-label=\""+(started?("Continue lesson "+next):"Start lesson 1")+"\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z\"/></svg></button>"+
+   (resume?"<button class=\"today-resume\" id=\"btnLast\">Back to lesson "+db.last+"</button>":"")+"</div>";
+ $("btnToday").onclick=function(){openLesson(next)};
+  $("todayCard").querySelector(".today").onclick=function(e){if(e.target.closest("#btnLast"))return;openLesson(next)};
   var bl=$("btnLast");if(bl)bl.onclick=function(){openLesson(db.last)};
  }else{
   $("todayCard").innerHTML="<div class=\"today\"><h2>Path complete</h2><div class=\"meta\">All 90 lessons done. Keep your streak alive with flashcards, grammar drills and readings — that's what pushes A2 into solid B1 speaking.</div></div>";

@@ -7,6 +7,7 @@ import { bindLessonEvents, openLesson, goStep } from "./features/lesson.js";
 import { openUnitTest, buildExercises } from "./features/study.js";
 import { initGrammar, getConjQuestion } from "./features/grammar.js";
 import { bindFloatingPlayer } from "./features/floating-player.js";
+import { bindTopBar } from "./features/topbar.js";
 import { bindProgress } from "./features/progress.js";
 import { bindTtsOffline } from "./services/tts-offline.js";
 import { bindTracksOffline } from "./services/tracks-offline.js";
@@ -33,6 +34,15 @@ function init() {
   state.audio = $("audio");
   bindLessonEvents(); bindProgress(); bindTtsOffline(); bindTracksOffline(); initGrammar(); bindWelcome();
   $$(".navtab").forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
+  /* Settings: opened from the gear in the glass navigation bar or the row on Progress. */
+  var settingsFrom = "progress";
+  function openSettings() {
+    if (state.view !== "settings") settingsFrom = state.view === "lesson" || state.view === "test" ? "path" : (state.view || "progress");
+    showView("settings");
+  }
+  $("btnSettings").onclick = openSettings;
+  $("btnOpenSettings").onclick = openSettings;
+  $("settingsBack").onclick = function () { showView(settingsFrom === "settings" ? "progress" : settingsFrom); };
   $("testBack").onclick = function () { showView("path"); };
   $("readingBack").onclick = function () {
     $("readingOpen").classList.add("hidden");
@@ -41,6 +51,7 @@ function init() {
   };
   renderReadingList();
   bindFloatingPlayer();
+  bindTopBar();
   updateTopChips();
   showView("path");
   if (needsWelcome()) showWelcome();
@@ -71,7 +82,7 @@ function init() {
       hideWelcome();
       showView("reading");
       openReading(Math.min(READINGS.length - 1, Math.max(0, parseInt(q.get("i"), 10) || 0)));
-    } else if (go === "grammar" || go === "flash" || go === "reading" || go === "progress" || go === "path") {
+    } else if (go === "grammar" || go === "flash" || go === "reading" || go === "progress" || go === "settings" || go === "path") {
       hideWelcome();
       showView(go);
     } else if (go) {

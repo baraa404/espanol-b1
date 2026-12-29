@@ -72,14 +72,14 @@ function renderTranscript(n){
  var segs=DATA[n]||[];state.flat=[];state.curSeg=-1;state.curWord=-1;state.loopSeg=-1;
  state.tryHandled={};state.revealed={};state.trySeg=-1;state.segStart=[];
  var tb=$("tryPop");if(tb)tb.classList.add("hidden");
- document.body.classList.toggle("try-on",!!state.tryMode&&n!==1);
+ document.body.classList.toggle("try-on",false);
  var html="";
  segs.forEach(function(seg,si){
   var who=seg[0]?"Student":"Teacher";
   var lang=seg[1]==="mixed"?"EN · ES":(seg[1]||"en").toUpperCase();
   state.segStart[si]=state.flat.length;
   html+="<div class=\"seg upcoming"+((seg[1]==="es"||seg[1]==="mixed")?" seg-es":"")+"\" data-seg=\""+si+"\"><div class=\"seg-head\"><span class=\"who\">"+who+"<span class=\"lang\">"+lang+"</span></span>"+
-   "<button class=\"seg-repeat\" data-loop=\""+si+"\" aria-label=\"Repeat this line\">⟳ line</button></div><div class=\"words\">";
+   "</div><div class=\"words\">";
   (seg[4]||[]).forEach(function(w){
    var gi=state.flat.length;state.flat.push({start:w[1],end:w[2],seg:si});
    html+="<span class=\"w"+(w[3]===1?" w-es":"")+"\" data-i=\""+gi+"\" data-t=\""+w[1]+"\">"+esc(w[0])+"</span> ";
@@ -88,10 +88,6 @@ function renderTranscript(n){
  });
  $("transcript").innerHTML=html;
  state.segEls=$$("#transcript .seg");state.wordEls=$$("#transcript .w");
- $$("#transcript [data-loop]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
-  var si=+b.dataset.loop;state.loopSeg=(state.loopSeg===si?-1:si);
-  $("btnLoopSeg").setAttribute("aria-pressed",state.loopSeg>=0?"true":"false");
-  if(state.loopSeg>=0){var s=segs[si];try{state.audio.currentTime=s[2]+0.02}catch(e){}state.audio.play().catch(function(){});toast("Repeating this line — tap again to stop")}else toast("Repeat off")}});
 }
 function findWordIdx(t){var lo=0,hi=state.flat.length-1,ans=-1;while(lo<=hi){var mid=(lo+hi)>>1;if(state.flat[mid].start<=t){ans=mid;lo=mid+1}else hi=mid-1}return ans}
 function updatePlayerUI(force){
@@ -132,6 +128,9 @@ function updatePlayerUI(force){
 
 function refreshUpcoming(){
  var reached=Math.max(state.curSeg,0);
- state.segEls.forEach(function(el,i){el.classList.toggle("upcoming", i>reached && !state.revealed[i])});
+ state.segEls.forEach(function(el,i){
+  el.classList.toggle("upcoming", i>reached && !state.revealed[i]);
+  el.classList.toggle("line-hidden", document.body.classList.contains("text-lines") && i!==state.curSeg && !el.classList.contains("line-shown"));
+ });
 }
 export {idbGet, idbPut, idbDelete, idbSavedSizes, localTrackSrc, downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};

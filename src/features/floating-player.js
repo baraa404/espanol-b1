@@ -8,12 +8,9 @@ function visible(el){return !!el&&!el.classList.contains("hidden")&&el.getClient
 
 function bindFloatingPlayer(){
  var audio=state.audio;
- if(!audio||$("floatingPlay"))return;
- var btn=document.createElement("button");
- btn.type="button";
- btn.id="floatingPlay";
- btn.className="floating-play hidden";
- document.body.appendChild(btn);
+ var btn=$("floatingControls");
+ if(!audio||!btn)return;
+ if(btn.parentElement!==document.body)document.body.appendChild(btn);
 
  var wrap=document.querySelector(".wrap");
  var nav=document.querySelector(".bottomnav");
@@ -21,21 +18,11 @@ function bindFloatingPlayer(){
 
  function relevant(){
   return state.view==="lesson"&&state.step==="listen"&&!!state.track&&
-   audio.dataset.track===String(state.track)&&!!audio.getAttribute("src")&&
    !$("view-lesson").classList.contains("hidden");
  }
 
  function sync(){
   queued=false;
-  var playing=!audio.paused&&!audio.ended;
-  var label=playing?"Pause":(!audio.ended&&audio.currentTime>0)?"Resume":"Play";
-  if(label!==lastLabel){
-   lastLabel=label;
-   btn.innerHTML=(playing?PAUSE:PLAY)+"<span>"+label+"</span>";
-   var aria=label==="Pause"?"Pause lesson audio":label==="Resume"?"Resume lesson audio":"Play lesson audio";
-   btn.setAttribute("aria-label",aria);
-   btn.title=aria;
-  }
 
   var active=relevant();
   if(wrap)wrap.classList.toggle("has-floating-play",active);
@@ -49,7 +36,7 @@ function bindFloatingPlayer(){
   place(bottom);
 
   /* Keep the floating control clear of the lesson's own controls. */
-  var controls=[].slice.call(document.querySelectorAll("#step-listen .player, #introFinish button, #btnToLearn, #lessonBack, #stepper"));
+  var controls=[];
   for(var i=0;i<controls.length;i++){
    var r=btn.getBoundingClientRect(),moved=false;
    for(var j=0;j<controls.length;j++){
@@ -74,11 +61,6 @@ function bindFloatingPlayer(){
  function place(bottom){btn.style.bottom=Math.round(bottom)+"px"}
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 
- btn.addEventListener("click",function(){
-  if(!relevant())return;
-  $("btnPlay").click();
-  sync();
- });
  ["play","playing","pause","ended","loadedmetadata","loadstart","seeked"].forEach(function(e){audio.addEventListener(e,schedule)});
  audio.addEventListener("timeupdate",function(){
   if((!audio.paused&&!audio.ended)!==(lastLabel==="Pause"))schedule();

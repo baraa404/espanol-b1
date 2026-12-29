@@ -3,7 +3,7 @@
    so seeking in cached track/TTS audio works offline. HTML fallbacks are
    never stored under audio/clip names. */
 const CACHE = "espanol-b1-v3";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./app-logo-128.png", "./app-logo-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

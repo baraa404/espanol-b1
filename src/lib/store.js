@@ -53,9 +53,9 @@ export function knownCount() { let c = 0; for (const k in db.SRS) { if (k.indexO
 export function updateTopChips() {
   const x = $("xpChip"), s = $("streakChip"), d = $("dueChip"); if (!x) return;
   const streak = streakCount();
-  x.textContent = "★ " + db.XP.xp + " XP";
-  s.textContent = streak ? ("● " + streak + " day streak") : "● 0";
-  d.textContent = "▦ " + dueCount() + " due";
+  x.textContent = db.XP.xp + " XP";
+  s.textContent = String(streak);
+  d.textContent = dueCount() + " due";
 }
 export function isTrackDone(n) { return !!((db.progress[n] && db.progress[n].done) || db.XP.awarded["track" + n]); }
 export function markTrackDone(n) { db.progress[n] = db.progress[n] || {}; db.progress[n].done = true; saveProgress(); }

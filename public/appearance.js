@@ -12,7 +12,7 @@
     root.setAttribute("data-appearance", scheme);
     root.style.colorScheme = scheme;
     document.querySelector('meta[name="color-scheme"]').setAttribute("content", scheme);
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0e1824" : "#ffffff");
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#000000" : "#f2f2f7");
     var buttons = document.querySelectorAll("[data-appearance-choice]");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute("data-appearance-choice") === choice));

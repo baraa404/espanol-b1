@@ -36,15 +36,8 @@ function openLesson(n){
  var u=UNITS[unitOf(n)];
  $("lessonHead").innerHTML="<p class=\"kicker\">Unit "+(unitOf(n)+1)+" · "+u.cefr+" · Lesson "+n+" of 90</p><h1>"+esc(lessonTitle(n))+"</h1>"+
   "<p class=\"meta\""+(n===1?" style=\"margin-bottom:18px\"":"")+">"+fmt(TRACKS[n-1].dur)+" of audio · "+(n===1?"Introduction · listen only":vocabMeta(n)+" · "+((RULES[n]||[]).length)+" rules")+"</p>";
- $("btnTryMode").classList.toggle("hidden",n===1);
  $("btnToLearn").classList.toggle("hidden",n===1);
  $("introFinish").classList.toggle("hidden",n!==1);
- var hint=$("audioHint");
- if(hint){
-  hint.textContent=n===1?"Introduction — just listen to the track.":pausePointCount(n)
-   ?"Pause & Try is on: the track pauses before each answer — build it yourself out loud, then tap Play to check. Tap any dotted-underlined Spanish word for its meaning."
-   :"This lesson has no Pause & Try stops — listen through, then continue. The first line is visible; later lines stay hidden until you reach them. Tap any dotted-underlined Spanish word for its meaning.";
- }
  renderStepper();
  showView("lesson");
  loadTrackAudio(n,true);
@@ -105,8 +98,10 @@ function goStep(step,skipAward){
  if(step==="words"&&!f.learn){toast("Read the rules before the word cards.");step=f.listen?"learn":"listen"}
  if(step==="practice"&&!f.words){toast("Grade the word cards before practice.");step=f.learn?"words":(f.listen?"learn":"listen")}
  if(step==="finish"&&!f.practice){toast("Practice is required to finish this lesson.");step=f.words?"practice":(f.learn?"words":(f.listen?"learn":"listen"))}
+ var stepChanged=state.step!==step;
  state.step=step;
  STEPS.forEach(function(s){$("step-"+s[0]).classList.toggle("hidden",s[0]!==step)});
+ if(stepChanged){var pane=$("step-"+step);if(pane){pane.classList.remove("ios-enter");void pane.offsetWidth;pane.classList.add("ios-enter");}}
  renderStepper();
  if(step!=="listen"){hideWordPop();hideTryBar()}
  if(step!=="listen"&&state.audio)state.audio.pause();
@@ -137,7 +132,7 @@ function bindLessonEvents(){
   if(tryOpen&&state.trySeg>=0)state.revealed[state.trySeg]=1;
   hideTryBar();refreshUpcoming();
   if(state.audio.paused)state.audio.play().catch(function(){toast("Tap Download offline first if playback fails")});else state.audio.pause();updatePlayerUI(true)};
- $("btnTryMode").onclick=function(){state.tryMode=!state.tryMode;this.setAttribute("aria-pressed",state.tryMode?"true":"false");
+ if($("btnTryMode"))$("btnTryMode").onclick=function(){state.tryMode=!state.tryMode;this.setAttribute("aria-pressed",state.tryMode?"true":"false");
   document.body.classList.toggle("try-on",state.tryMode);
   if(!state.tryMode)hideTryBar();refreshUpcoming();
   toast(state.tryMode?"Pause & Try on — answer before you check":"Pause & Try off — free listening")};
@@ -166,15 +161,16 @@ function bindLessonEvents(){
  $("btnBack10").onclick=function(){try{state.audio.currentTime=Math.max(0,state.audio.currentTime-10)}catch(e){}};
  $("btnFwd10").onclick=function(){try{state.audio.currentTime=Math.min(state.audio.duration||1e9,state.audio.currentTime+10)}catch(e){}};
  $("btnSpeed").onclick=function(){state.speedIdx=(state.speedIdx+1)%state.speeds.length;state.audio.playbackRate=state.speeds[state.speedIdx];$("btnSpeed").textContent=state.speeds[state.speedIdx]+"×"};
- $("btnLoopSeg").onclick=function(){state.loopSeg=(state.loopSeg>=0?-1:(state.curSeg>=0?state.curSeg:0));
-  this.setAttribute("aria-pressed",state.loopSeg>=0?"true":"false");
-  if(state.loopSeg>=0){var sg=DATA[state.track][state.loopSeg];try{state.audio.currentTime=sg[2]+0.02}catch(e){}state.audio.play().catch(function(){})}};
- $("btnHideText").onclick=function(){var on=document.body.classList.toggle("hide-text");this.setAttribute("aria-pressed",on?"true":"false");this.textContent=on?"Show text":"Hide text"};
+ $$("[data-text-mode]").forEach(function(b){b.onclick=function(){setTextMode(b.dataset.textMode)}});
+ setTextMode(textMode());
  $("btnDownload").onclick=function(){downloadTrack(state.track)};
  $("seek").addEventListener("input",function(){$("tCur").textContent=fmt(this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur))});
  $("seek").addEventListener("change",function(){try{state.audio.currentTime=this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur)}catch(e){}updatePlayerUI(true)});
  $("transcript").addEventListener("click",function(e){
-  if(e.target.closest&&e.target.closest("[data-loop]"))return;
+  if(document.body.classList.contains("text-lines")){
+   var seg=e.target.closest?e.target.closest(".seg"):null;
+   if(seg&&seg.classList.contains("line-hidden")){seg.classList.add("line-shown");return}
+  }
   var w=e.target.closest?e.target.closest(".w"):null;if(!w)return;
   if(!w.classList.contains("w-es")){
    hideWordPop();
@@ -232,3 +228,13 @@ function renderLearn(n){
 }
 
 export {bindLessonEvents, goStep, openLesson, renderLearn, renderStepper};
+
+function textMode(){try{return localStorage.getItem("esb1-text-mode")==="lines"?"lines":"all"}catch(e){return "all"}}
+function setTextMode(mode){
+ mode=mode==="lines"?"lines":"all";
+ try{localStorage.setItem("esb1-text-mode",mode)}catch(e){}
+ document.body.classList.toggle("text-lines",mode==="lines");
+ document.body.classList.remove("hide-text");
+ $$("[data-text-mode]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.textMode===mode?"true":"false")});
+ refreshUpcoming();
+}
