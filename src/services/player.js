@@ -147,9 +147,11 @@ function updatePlayerUI(force){
 
 function refreshUpcoming(){
  var reached=Math.max(state.curSeg,0);
+ var lineMode=document.body.classList.contains("text-lines");
  state.segEls.forEach(function(el,i){
-  el.classList.toggle("upcoming", i>reached && !state.revealed[i]);
-  el.classList.toggle("line-hidden", document.body.classList.contains("text-lines") && i!==state.curSeg && !el.classList.contains("line-shown"));
+  var unreached=i>reached && !state.revealed[i];
+  el.classList.toggle("upcoming", unreached);
+  el.classList.toggle("line-hidden", lineMode && unreached && !el.classList.contains("line-shown"));
  });
 }
 export {checkTryPause, idbGet, idbPut, idbDelete, idbSavedSizes, localTrackSrc, downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};
