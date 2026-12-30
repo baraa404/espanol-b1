@@ -18,6 +18,15 @@ graded readings — and **4,050 native-voice clips** for every word and sentence
 
 ---
 
+
+## 📸 Screenshots
+
+<div align="center">
+<img src="docs/screenshots/path.png" width="300" alt="Learning path">
+&nbsp;&nbsp;
+<img src="docs/screenshots/lesson.png" width="300" alt="Lesson with synced transcript">
+</div>
+
 ## ✨ What it does
 
 | | |
