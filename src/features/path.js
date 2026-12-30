@@ -39,7 +39,7 @@ function renderPath(){
   var testOpen=unitLessonsDone(u.from,u.to);
   html+="<div class=\"unit-head\" style=\"background:"+u.color+"\"><div class=\"u-row\"><div><div class=\"u-cefr\">UNIT "+(ui+1)+" · "+u.cefr+" · "+udone+"/10</div>"+
    "<h2>"+esc(u.title)+"</h2><p>"+esc(u.desc)+"</p></div>"+
-   "<button class=\"unit-test-mini"+(testOpen?"":" locked")+"\" data-test=\""+ui+"\">"+(passed?"Test ✓":(testOpen?"Unit test":"Test locked"))+"</button></div></div>";
+   ((testOpen||passed)?"<button class=\"unit-test-mini\" data-test=\""+ui+"\">"+(passed?"Test ✓":"Unit test")+"</button>":"")+"</div></div>";
   html+="<div class=\"path-nodes\">";
   var idx=0;
   for(var n2=u.from;n2<=u.to;n2++,idx++){

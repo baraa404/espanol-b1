@@ -70,11 +70,19 @@ function updateIntroUI(){
   if(!p.heard){p.heard=true;saveProgress()}
  }
  var done=isTrackDone(1),ready=introCanFinish(),b=$("btnIntroFinish");
- var label=done?"Next lesson 2 →":"Finish introduction and open lesson 2 →";
- var msg=done?"Introduction complete ✓ Lesson 2 is unlocked.":"When the track ends, lesson 2 unlocks automatically.";
+ var label=done?"Next: Lesson 2 →":"Finish intro & start Lesson 2 →";
+ var msg=done?"Introduction complete ✓ Lesson 2 is unlocked.":"When the track ends, Lesson 2 unlocks automatically.";
  if(b.textContent!==label)b.textContent=label;
  b.disabled=!ready;
  if($("introStatus").textContent!==msg)$("introStatus").textContent=msg;
+}
+function stepUnlocked(f,id){
+ if(id==="listen")return true;
+ if(id==="learn")return !!f.listen;
+ if(id==="words")return !!f.learn;
+ if(id==="practice")return !!f.words;
+ if(id==="finish")return !!f.practice;
+ return true;
 }
 function renderStepper(){
  var intro=state.track===1;
@@ -82,10 +90,11 @@ function renderStepper(){
  $("stepBarFill").parentElement.classList.toggle("hidden",intro);
  if(intro){$("stepper").innerHTML="";updateIntroUI();return}
  var f=flag(state.track),html="";
- STEPS.forEach(function(s,i){
-  var done=f[s[0]],on=s[0]===state.step;
+ STEPS.forEach(function(s){
+  var done=f[s[0]],on=s[0]===state.step,locked=!stepUnlocked(f,s[0]);
   if(s[0]==="listen"&&done&&!listenHeard(state.track))done=false;
-  html+="<button data-step=\""+s[0]+"\" class=\""+(on?"on":done?"done":"")+"\">"+(done&&!on?"✓ ":"")+(i+1)+". "+s[1]+"</button>"});
+  var cls=on?"on":done?"done":locked?"locked":"";
+  html+="<button data-step=\""+s[0]+"\" class=\""+cls+"\">"+(done&&!on?"✓ ":"")+s[1]+"</button>"});
  $("stepper").innerHTML=html;
  $$("#stepper button").forEach(function(b){b.onclick=function(){goStep(b.dataset.step)}});
  var idx=STEPS.findIndex(function(s){return s[0]===state.step});

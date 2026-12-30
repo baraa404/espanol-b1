@@ -65,27 +65,33 @@ async function savedState(){
  }
  return {urls:urls,saved:saved,missing:missing,bytes:0,native:false};
 }
+function fmtCount(n){try{return Number(n).toLocaleString("en-US")}catch(e){return String(n)}}
+function setHubSub(text){var el=$("settingsVoicesSub");if(el)el.textContent=text}
 async function refreshTtsOfflineStatus(){
  if(running)return;
  var btn=$("btnTtsDownload");if(!btn)return;
  try{
   var st=await savedState();
-  if(st.unsupported){setStatus("This browser cannot store files for offline use.");btn.disabled=true;return}
+  if(st.unsupported){setStatus("This browser cannot store files for offline use.");setHubSub("Unavailable in this browser");btn.disabled=true;return}
+  var totalStr=fmtCount(st.urls.length),savedStr=fmtCount(st.saved),missStr=fmtCount(st.missing.length);
   if(!st.missing.length){
    btn.disabled=!!st.native;
    btn.textContent="Saved offline ✓";
-   setStatus("All "+st.urls.length+" voice clips are saved on this device"+(!st.native&&savedBytes()?" ("+mb(savedBytes())+")":"")+". They play offline.");
+   setHubSub("All "+totalStr+" clips saved ✓");
+   setStatus("All "+totalStr+" voice clips are saved on this device"+(!st.native&&savedBytes()?" ("+mb(savedBytes())+")":"")+".");
    setBar(1,false);
   }else if(st.saved){
    btn.disabled=false;
-   btn.textContent="Download "+st.missing.length+" remaining voice "+(st.missing.length===1?"clip":"clips");
-   setStatus(st.saved+" of "+st.urls.length+" voice clips are saved on this device. "+st.missing.length+" new "+(st.missing.length===1?"clip":"clips")+" can be downloaded when you have Wi-Fi.");
+   btn.textContent="Download "+missStr+" remaining "+(st.missing.length===1?"clip":"clips");
+   setHubSub(savedStr+" / "+totalStr+" saved · "+missStr+" new");
+   setStatus(savedStr+" of "+totalStr+" voice clips saved. "+missStr+" new "+(st.missing.length===1?"clip":"clips")+" available on Wi-Fi.");
   }else{
    btn.disabled=false;
    btn.textContent="Download all voice clips";
-   setStatus("Not saved yet. "+st.urls.length+" voice clips.");
+   setHubSub("0 / "+totalStr+" saved (~37 MB)");
+   setStatus("Not saved yet ("+totalStr+" clips).");
   }
- }catch(e){setStatus("Could not check offline storage in this browser.")}
+ }catch(e){setStatus("Could not check offline storage.")}
 }
 async function downloadAllTts(){
  if(running)return;

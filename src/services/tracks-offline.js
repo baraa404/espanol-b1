@@ -81,24 +81,25 @@ function renderSelection(){
   cb.checked=all;cb.indeterminate=some&&!all;cb.disabled=running;
  });
  var sel=selectedNums(),need=sel.filter(function(n){return !saved[n]}),selSaved=sel.filter(function(n){return saved[n]});
- var txt=sel.length?sel.length+" selected"+(need.length?" · "+need.length+" to download ("+fmtSize(sum(need))+")":" · all selected lessons are already saved")+(selSaved.length&&need.length?" · "+selSaved.length+" already saved":""):"No lessons selected. Tick lessons below, or use a unit heading to tick a whole unit.";
+ var txt=sel.length?sel.length+" selected"+(need.length?" · "+need.length+" to download ("+fmtSize(sum(need))+")":" · already saved"):"Tick lessons or a unit heading below.";
  setText("tracksSelectionSummary",txt);
  var bs=$("btnTracksSelected");
  if(bs){bs.disabled=running||!need.length;bs.textContent=need.length?"Download selected ("+need.length+" · "+fmtSize(sum(need))+")":"Download selected"}
  var br=$("btnTracksRemove");
- if(br){br.disabled=running||!selSaved.length;br.textContent=selSaved.length?"Remove selected saved tracks ("+selSaved.length+")":"Remove selected saved tracks"}
+ if(br){br.disabled=running||!selSaved.length;br.textContent=selSaved.length?"Remove selected ("+selSaved.length+")":"Remove selected"}
  ["btnTracksSelectAll","btnTracksClear"].forEach(function(id){var b=$(id);if(b)b.disabled=running});
 }
 
 function renderSummary(){
  var sv=savedNums(),bytes=sv.reduce(function(a,n){return a+(saved[n]||0)},0);
  var missing=allNums().filter(function(n){return !saved[n]});
- setText("tracksSavedSummary",sv.length+" of "+COUNT+" lesson tracks saved on this device"+(sv.length?" ("+fmtSize(bytes)+")":"")+". "+
-  (missing.length?"All "+COUNT+" tracks together are "+fmtSize(sum(allNums()))+"; the "+missing.length+" not saved yet are "+fmtSize(sum(missing))+".":"Every lesson track is saved."));
+ setText("settingsTracksSub",sv.length+" / "+COUNT+" saved"+(sv.length?" ("+fmtSize(bytes)+")":""));
+ setText("tracksSavedSummary",sv.length+" of "+COUNT+" lesson tracks saved"+(sv.length?" ("+fmtSize(bytes)+")":"")+". "+
+  (missing.length?missing.length+" remaining ("+fmtSize(sum(missing))+").":"All lesson tracks are saved offline."));
  var ba=$("btnTracksAll");
  if(ba){
   ba.disabled=running||!missing.length;
-  ba.textContent=!missing.length?"All lesson tracks saved ✓":(sv.length?"Download the remaining "+missing.length+(missing.length===1?" track (":" tracks (")+fmtSize(sum(missing))+")":"Download all "+COUNT+" lesson tracks ("+fmtSize(sum(allNums()))+")");
+  ba.textContent=!missing.length?"All tracks saved ✓":(sv.length?"Download remaining ("+missing.length+" · "+fmtSize(sum(missing))+")":"Download all "+COUNT+" tracks ("+fmtSize(sum(allNums()))+")");
  }
  var ball=$("btnTracksRemoveAll");if(ball)ball.disabled=running||!sv.length;
  var bc=$("btnTracksCancel");if(bc)bc.classList.toggle("hidden",!running);

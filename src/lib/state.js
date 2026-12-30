@@ -1,6 +1,8 @@
 /* Shared mutable app state (single source of truth across modules). */
 export const state = {
   view: "path",
+  sub: null,
+  settingsFrom: "path",
   track: null,
   step: "listen",
   audio: null,

@@ -70,7 +70,7 @@ function renderFlash(container,items,opts){
      "<div class=\"flash-back-text\">"+esc(it.back)+"</div>"+
      (it.exEs?"<div class=\"flash-ex\" lang=\"es\">“"+esc(it.exEs)+"”<br>"+esc(it.exEn||"")+"</div>":"")+
      (it.es?speakBtnHTML(it.es,"Hear again"):"")+
-     "<div class=\"flash-hint\">Still tap card to flip back</div></div>"+
+     "<div class=\"flash-hint\">Tap to flip back</div></div>"+
    "</div></div>"+
    "<div class=\"flash-actions\"><button class=\"btn btn-again\" id=\"fAgain\">↺ Again</button><button class=\"btn btn-got\" id=\"fGot\">✓ Got it</button></div>";
   var card=$("fcard");
@@ -879,18 +879,15 @@ function renderFinish(n){
  var rules=(RULES[n]||[]).length;
  var heard=!!(db.progress[n]&&(db.progress[n].heard||db.progress[n].pos>8));
  var listenBit=heard?"listening done":"Listen: audio not played yet — listen when you can";
- var nextHtml=n<90?"<button class=\"btn primary\" id=\"finNext\">Next lesson "+(n+1)+" →</button>":
-  "<button class=\"btn primary\" id=\"finNext\">Back to path ★</button>";
- $("finishBox").innerHTML="<div class=\"card deck-done\"><div class=\"big\">Lesson "+n+" complete ✓</div>"+
-  "<p class=\"meta\">"+esc(lessonName(n))+" · "+wordBit+" · "+rules+" rules · "+listenBit+".<br>"+
-  "Cards you marked “Got it” will come back for review on schedule — that's how they stick.</p>"+
-  "<div class=\"row\" style=\"justify-content:center\">"+nextHtml+
-  "<button class=\"btn\" id=\"finRedoPractice\">Redo practice</button>"+
-  "<button class=\"btn\" id=\"finPath\">Path</button></div></div>";
- $("finNext").onclick=function(){if(n<90)openLesson(n+1);else showView("path")};
- $("finPath").onclick=function(){showView("path")};
- $("finRedoPractice").onclick=function(){state.stepInit.practice=0;goStep("practice")};
-}
+  var nextHtml=n<90?"<button class=\"btn primary\" id=\"finNext\">Next lesson "+(n+1)+" →</button>":
+   "<button class=\"btn primary\" id=\"finNext\">Back to path ★</button>";
+  $("finishBox").innerHTML="<div class=\"card deck-done\"><div class=\"big\">Lesson "+n+" complete ✓</div>"+
+   "<p class=\"meta\">"+wordBit+" · "+rules+" rules · "+listenBit+".</p>"+
+   "<div class=\"btn-pair\" style=\"margin-top:16px\">"+nextHtml+
+   "<button class=\"btn\" id=\"finRedoPractice\">Redo practice</button></div></div>";
+  $("finNext").onclick=function(){if(n<90)openLesson(n+1);else showView("path")};
+  $("finRedoPractice").onclick=function(){state.stepInit.practice=0;goStep("practice")};
+ }
 
 /* ---------- Unit test ---------- */
 function openUnitTest(ui){

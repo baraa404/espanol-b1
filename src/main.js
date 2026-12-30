@@ -2,15 +2,15 @@ import "./styles/main.css";
 import { state } from "./lib/state.js";
 import { $, $$ } from "./lib/utils.js";
 import { db, markWelcomed, needsWelcome, unitLessonsDone, unlocked, updateTopChips } from "./lib/store.js";
-import { showView } from "./router.js";
+import { showView, openSubView } from "./router.js";
 import { bindLessonEvents, openLesson, goStep } from "./features/lesson.js";
 import { openUnitTest, buildExercises } from "./features/study.js";
 import { initGrammar, getConjQuestion } from "./features/grammar.js";
 import { bindFloatingPlayer } from "./features/floating-player.js";
 import { bindTopBar } from "./features/topbar.js";
 import { bindProgress } from "./features/progress.js";
-import { bindTtsOffline } from "./services/tts-offline.js";
-import { bindTracksOffline } from "./services/tracks-offline.js";
+import { bindTtsOffline, refreshTtsOfflineStatus } from "./services/tts-offline.js";
+import { bindTracksOffline, refreshTracksOffline } from "./services/tracks-offline.js";
 import { renderReadingList, openReading } from "./features/reading.js";
 import { TRACKS, DATA, RULES, ATOMIC } from "./data/course-data.js";
 import { READINGS, THEMES, UNITS } from "./data/content.js";
@@ -35,19 +35,35 @@ function init() {
   bindLessonEvents(); bindProgress(); bindTtsOffline(); bindTracksOffline(); initGrammar(); bindWelcome();
   $$(".navtab").forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
   /* Settings: opened from the gear in the glass navigation bar or the row on Progress. */
-  var settingsFrom = "progress";
   function openSettings() {
-    if (state.view !== "settings") settingsFrom = state.view === "lesson" || state.view === "test" ? "path" : (state.view || "progress");
+    if (state.view !== "settings") {
+      state.settingsFrom =
+        state.view === "lesson" || state.view === "test"
+          ? "path"
+          : state.view || "progress";
+    }
     showView("settings");
   }
   $("btnSettings").onclick = openSettings;
   $("btnOpenSettings").onclick = openSettings;
-  $("settingsBack").onclick = function () { showView(settingsFrom === "settings" ? "progress" : settingsFrom); };
+  $("settingsBack").onclick = function () {
+    showView(state.settingsFrom === "settings" ? "progress" : state.settingsFrom);
+  };
+  $$("[data-settings-sub]").forEach(function (btn) {
+    btn.onclick = function () {
+      const subId = btn.dataset.settingsSub;
+      const titles = { voices: "Word voices", tracks: "Lesson tracks", data: "Backup & data" };
+      openSubView("settings", subId, { backLabel: "Settings", title: titles[subId] || "Settings" });
+      if (subId === "voices") refreshTtsOfflineStatus();
+      if (subId === "tracks") refreshTracksOffline();
+    };
+  });
   $("testBack").onclick = function () { showView("path"); };
   $("readingBack").onclick = function () {
     $("readingOpen").classList.add("hidden");
     $("readingListWrap").classList.remove("hidden");
     renderReadingList();
+    try { window.dispatchEvent(new CustomEvent("esb1:nav")); } catch (e) {}
   };
   renderReadingList();
   bindFloatingPlayer();
