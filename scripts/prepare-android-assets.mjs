@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Copies the built web shell (dist/, excluding 1.2 GB audio/) + all 4,050 TTS
- * voice clips into android/app/src/main/assets/web/ so the APK works 100%
- * offline right after install.
+ * Copies the built web shell (dist/, excluding 1.2 GB audio/ and the ~50 MB
+ * tts/ voice clips) into android/app/src/main/assets/web/ so the APK stays
+ * small. Voice clips are downloaded in-app (Settings -> Offline voices) and
+ * cached on disk by LocalWebAssetResolver; missing clips fetch on demand.
  */
 
 const ROOT = process.cwd();
@@ -26,8 +27,10 @@ function copyDir(srcDir, dstDir, relPrefix = "") {
   fs.mkdirSync(dstDir, { recursive: true });
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
-    // Skip the 1.2 GB lesson MP3 tracks; users download those in-app via Settings/Lesson.
+    // Skip lesson MP3 tracks (1.2 GB) and voice clips (~50 MB); users
+    // download both in-app via Settings, keeping the APK small.
     if (rel === "audio" || rel.startsWith("audio/")) continue;
+    if (rel === "tts" || rel.startsWith("tts/")) continue;
 
     const src = path.join(srcDir, entry.name);
     const dst = path.join(dstDir, entry.name);

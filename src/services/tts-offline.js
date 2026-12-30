@@ -88,7 +88,7 @@ async function refreshTtsOfflineStatus(){
   }else{
    btn.disabled=false;
    btn.textContent="Download all voice clips";
-   setHubSub("0 / "+totalStr+" saved (~37 MB)");
+   setHubSub("0 / "+totalStr+" saved (~50 MB)");
    setStatus("Not saved yet ("+totalStr+" clips).");
   }
  }catch(e){setStatus("Could not check offline storage.")}

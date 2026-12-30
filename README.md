@@ -61,8 +61,9 @@ carry over between deploys on the same address.
 ## 📱 Android APK (offline-first, auto-updating)
 
 `android/` is a lightweight WebView app (`com.baraa404.espanolb1`, Android 7.0+)
-that pre-packages the app shell plus all 4,050 voice clips (~40 MB), so it
-works offline right after install.
+that pre-packages only the app shell (~5 MB of assets), so the APK stays
+small. Voice clips (~50 MB) download in-app from **Settings → Offline
+voices** and cache on disk; missing clips also fetch on demand while online.
 
 - On launch it checks `https://espanol-b1.pages.dev/app-manifest.json`
   (generated at build time with a content hash per file) with strict timeouts.
