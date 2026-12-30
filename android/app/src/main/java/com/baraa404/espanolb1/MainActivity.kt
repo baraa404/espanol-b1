@@ -88,25 +88,17 @@ class MainActivity : AppCompatActivity() {
         val logo = findViewById<View>(R.id.loadingLogo)
         val title = findViewById<View>(R.id.loadingTitle)
         val subtitle = findViewById<View>(R.id.loadingSubtitle)
-        // Logo pops in, then gently floats.
-        logo.alpha = 0f; logo.scaleX = 0.7f; logo.scaleY = 0.7f
-        logo.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(550)
-            .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
-            .withEndAction {
-                if (!loadingDismissed) {
-                    android.animation.ObjectAnimator.ofFloat(logo, "translationY", 0f, -16f).apply {
-                        duration = 1100
-                        repeatMode = android.animation.ValueAnimator.REVERSE
-                        repeatCount = android.animation.ValueAnimator.INFINITE
-                        interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-                        start()
-                    }
-                }
-            }.start()
-        listOf(title, subtitle, loadingProgress, loadingStatus).forEachIndexed { i, v ->
-            v.alpha = 0f; v.translationY = 24f
-            v.animate().alpha(1f).translationY(0f).setStartDelay(180L + i * 110L)
-                .setDuration(450).start()
+        val pill = findViewById<TextView>(R.id.loadingUpdatePill)
+        pill.text = "Update #${updater.currentLocalManifest()?.update ?: 0}"
+        // Logo settles in (scale only, stays full color), then text fades up.
+        logo.scaleX = 0.88f; logo.scaleY = 0.88f; logo.translationY = 28f
+        logo.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(700)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+        listOf(title, subtitle, loadingProgress, loadingStatus, pill).forEachIndexed { i, v ->
+            v.alpha = 0f; v.translationY = 36f
+            v.animate().alpha(1f).translationY(0f).setStartDelay(250L + i * 120L)
+                .setDuration(600)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
         }
     }
 

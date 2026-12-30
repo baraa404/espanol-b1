@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand_green">#58CC02</color>
-    <color name="splash_bg">#58CC02</color>
-    <color name="splash_text">#FFFFFF</color>
-    <color name="splash_muted">#FFFFFF</color>
-    <color name="splash_track">#46A302</color>
+    <color name="splash_bg">#FFFFFF</color>
+    <color name="splash_text">#14201A</color>
+    <color name="splash_muted">#7D8B81</color>
+    <color name="splash_track">#ECF4E2</color>
     <color name="splash_btn_bg">#E5E5EA</color>
-    <color name="launcher_bg">#0E1824</color>
+    <color name="launcher_bg">#58CC02</color>
 </resources>
