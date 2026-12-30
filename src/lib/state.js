@@ -10,6 +10,6 @@ export const state = {
   speedIdx: 0, speeds: [1, 1.25, 1.5, 0.75], lastSaveT: 0,
   stepInit: {}, lessonXP: 0,
   /* Pause & Try mode: pause before each student answer, hide upcoming text */
-  tryMode: false, tryHandled: {}, trySeg: -1, revealed: {}, segStart: [],
+  tryMode: true, tryHandled: {}, trySeg: -1, lastTryT: 0, revealed: {}, segStart: [],
   pop: null,
 };

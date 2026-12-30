@@ -656,7 +656,13 @@ details.ref[open] p,.tp-details[open] .track-pick{animation:ios-fade-in .24s eas
 .floating-controls .pbtn{width:42px;height:42px}
 .floating-controls .pbtn.big{width:54px;height:54px}
 .listen-tools{display:flex;flex-direction:column;gap:8px;padding:12px}
-.listen-dl-btn{width:100%;min-height:42px;font-size:14px}
+.listen-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.listen-actions.single{grid-template-columns:1fr}
+.listen-actions .btn{width:100%;min-height:42px;padding:8px 10px;font-size:13.5px;white-space:nowrap}
+.try-toggle[aria-pressed="true"],:where(html[data-appearance="dark"]) .try-toggle[aria-pressed="true"]{
+ background:color-mix(in srgb,var(--ios-tint) 16%,transparent);color:var(--ios-tint);font-weight:600;
+}
+.listen-dl-btn{width:100%;min-height:42px;font-size:13.5px}
 .ios-segmented-2{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:100%;padding:3px;background:var(--ios-fill);border-radius:11px}
 .ios-segmented-2 .btn,:where(html[data-appearance="dark"]) .ios-segmented-2 .btn{
  background:transparent;color:var(--ios-label);border:0;border-radius:8px;box-shadow:none;

@@ -1,4 +1,4 @@
-import {DATA, TRACKS} from "../data/course-data.js";
+import {DATA, PAUSES, TRACKS} from "../data/course-data.js";
 import {state} from "../lib/state.js";
 import {db, saveProgress} from "../lib/store.js";
 import {$, $$, esc, fmt, toast} from "../lib/utils.js";
@@ -70,9 +70,9 @@ function downloadTrack(n){
 }
 function renderTranscript(n){
  var segs=DATA[n]||[];state.flat=[];state.curSeg=-1;state.curWord=-1;state.loopSeg=-1;
- state.tryHandled={};state.revealed={};state.trySeg=-1;state.segStart=[];
+ state.tryHandled={};state.revealed={};state.trySeg=-1;state.lastTryT=0;state.segStart=[];
  var tb=$("tryPop");if(tb)tb.classList.add("hidden");
- document.body.classList.toggle("try-on",false);
+ document.body.classList.toggle("try-on",!!(state.tryMode&&n!==1));
  var html="";
  segs.forEach(function(seg,si){
   var who=seg[0]?"Student":"Teacher";
@@ -90,6 +90,39 @@ function renderTranscript(n){
  state.segEls=$$("#transcript .seg");state.wordEls=$$("#transcript .w");
 }
 function findWordIdx(t){var lo=0,hi=state.flat.length-1,ans=-1;while(lo<=hi){var mid=(lo+hi)>>1;if(state.flat[mid].start<=t){ans=mid;lo=mid+1}else hi=mid-1}return ans}
+/* Smart Pause & Try check: reads pre-computed PAUSES[track] = [[studentSegIdx, stopAt, resumeAt], ...]
+   and detects when playback crosses stopAt (never skips a tight pause even if timeupdate jumps). */
+function checkTryPause(){
+ if(!state.audio||!state.track||state.track===1||!state.tryMode||state.loopSeg>=0||state.audio.paused)return false;
+ var tb=$("tryPop");if(tb&&!tb.classList.contains("hidden"))return false;
+ var list=PAUSES[state.track];if(!list||!list.length)return false;
+ var t=state.audio.currentTime||0;
+ var prev=state.lastTryT;
+ state.lastTryT=t;
+ if(t<=prev)return false;
+ /* Ignore large manual seeks forward (> 1.5s jump) so scrubbing doesn't trigger an old prompt */
+ if(t-prev>1.5)return false;
+ for(var i=0;i<list.length;i++){
+  var pt=list[i],stuIdx=pt[0],stopAt=pt[1],resumeAt=pt[2];
+  if(state.tryHandled[stuIdx])continue;
+  if(prev<stopAt&&t>=stopAt){
+   state.tryHandled[stuIdx]=1;
+   state.trySeg=stuIdx;
+   state.audio.pause();
+   try{state.audio.currentTime=resumeAt}catch(e){}
+   state.lastTryT=resumeAt;
+   var segsT=DATA[state.track]||[];
+   var curS=segsT[stuIdx-1];
+   var pr=$("tryPrompt");
+   if(pr)pr.textContent=curS?(curS[4]||[]).map(function(w){return w[0]}).join(" "):"Say your answer in Spanish";
+   if(tb)tb.classList.remove("hidden");
+   if(state.segEls[stuIdx])state.segEls[stuIdx].scrollIntoView({block:"center",behavior:"smooth"});
+   updatePlayerUI(true);
+   return true;
+  }
+ }
+ return false;
+}
 function updatePlayerUI(force){
  if(!state.audio||!state.track)return;
  var t=state.audio.currentTime||0,dur=state.audio.duration||TRACKS[state.track-1].dur;
@@ -106,21 +139,7 @@ function updatePlayerUI(force){
      if(!state.audio.paused&&state.segEls[si].scrollIntoView)state.segEls[si].scrollIntoView({block:"center",behavior:"smooth"})}
     refreshUpcoming();}}
  }
- /* Pause & Try: stop AFTER the teacher fully finishes (last word + grace),
-    rewound to the exact start of the student's answer — so the teacher is never cut off. */
- if(state.track!==1&&state.tryMode&&state.loopSeg<0&&!state.audio.paused&&state.curSeg>=0){
-  var segsT=DATA[state.track]||[],curS=segsT[state.curSeg],nxtS=segsT[state.curSeg+1];
-  var teacherEnd=curS?Math.max(curS[3],(curS[4]&&curS[4].length)?curS[4][curS[4].length-1][2]:0):0;
-  if(curS&&nxtS&&curS[0]===0&&nxtS[0]===1&&curS[1]!=="es"&&nxtS[1]!=="en"&&!state.tryHandled[state.curSeg+1]&&t>=teacherEnd+0.12){
-   state.tryHandled[state.curSeg+1]=1;state.trySeg=state.curSeg+1;
-   try{state.audio.currentTime=nxtS[2]+0.01}catch(e){}
-   state.audio.pause();
-   var pr=$("tryPrompt");
-   if(pr)pr.textContent=(curS[4]||[]).map(function(w){return w[0]}).join(" ");
-   var tb2=$("tryPop");if(tb2)tb2.classList.remove("hidden");
-   if(state.segEls[state.trySeg])state.segEls[state.trySeg].scrollIntoView({block:"center",behavior:"smooth"});
-  }
- }
+ checkTryPause();
  if(state.loopSeg>=0){var sg=(DATA[state.track]||[])[state.loopSeg];if(sg&&t>=sg[3]-0.04){try{state.audio.currentTime=sg[2]+0.02}catch(e){}}}
  var now=Date.now();
  if(now-state.lastSaveT>3000&&t>0){state.lastSaveT=now;var p=db.progress[state.track]=db.progress[state.track]||{};p.pos=t;if(t>8)p.heard=true;saveProgress()}
@@ -133,4 +152,4 @@ function refreshUpcoming(){
   el.classList.toggle("line-hidden", document.body.classList.contains("text-lines") && i!==state.curSeg && !el.classList.contains("line-shown"));
  });
 }
-export {idbGet, idbPut, idbDelete, idbSavedSizes, localTrackSrc, downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};
+export {checkTryPause, idbGet, idbPut, idbDelete, idbSavedSizes, localTrackSrc, downloadTrack, refreshDownloadBtn, findWordIdx, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI};

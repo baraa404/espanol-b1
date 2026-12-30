@@ -39,7 +39,10 @@
         <button type="button" class="btn" data-text-mode="all" aria-pressed="true">Show all</button>
         <button type="button" class="btn" data-text-mode="lines" aria-pressed="false">Line by line</button>
       </div>
-      <button type="button" class="btn listen-dl-btn" id="btnDownload">Download offline</button>
+      <div class="listen-actions" id="listenActions">
+        <button type="button" class="btn try-toggle" id="btnTryMode" aria-pressed="true">Pause &amp; Try: On</button>
+        <button type="button" class="btn listen-dl-btn" id="btnDownload">Download offline</button>
+      </div>
     </div>
     <div id="floatingControls" class="floating-controls hidden" role="group" aria-label="Lesson audio controls">
       <div class="seekrow"><span id="tCur">0:00</span>

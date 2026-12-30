@@ -1,5 +1,5 @@
 import {unitOf, UNITS} from "../data/content.js";
-import {DATA, RULES, TRACKS} from "../data/course-data.js";
+import {DATA, PAUSES, RULES, TRACKS} from "../data/course-data.js";
 import {lessonTitle} from "../data/titles.js";
 import {initLessonFlash, initPractice, lessonVocab, lookupSpanish, renderFinish} from "./study.js";
 import {state} from "../lib/state.js";
@@ -7,16 +7,28 @@ import {award, db, flag, isTrackDone, markTrackDone, saveProgress, setFlag, setL
 import {bindSay, speakSpanish} from "../lib/tts.js";
 import {$, $$, esc, fmt, toast} from "../lib/utils.js";
 import {showView} from "../router.js";
-import {downloadTrack, refreshDownloadBtn, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI} from "../services/player.js";
+import {checkTryPause, downloadTrack, refreshDownloadBtn, loadTrackAudio, refreshUpcoming, renderTranscript, updatePlayerUI} from "../services/player.js";
 /* ---------- LESSON SHELL ---------- */
 var STEPS=[["listen","Listen"],["learn","Learn"],["words","Words"],["practice","Practice"],["finish","Finish"]];
 function pausePointCount(n){
- var segs=DATA[n]||[],c=0;
- for(var i=0;i<segs.length-1;i++){
-  var cur=segs[i],nxt=segs[i+1];
-  if(cur[0]===0&&nxt[0]===1&&cur[1]!=="es"&&nxt[1]!=="en")c++;
- }
- return c;
+ return (PAUSES[n]||[]).length;
+}
+function loadTryModePref(){
+ try{return localStorage.getItem("esb1-try-mode")!=="0"}catch(e){return true}
+}
+function saveTryModePref(on){
+ try{localStorage.setItem("esb1-try-mode",on?"1":"0")}catch(e){}
+}
+function syncTryButton(){
+ var b=$("btnTryMode");
+ if(!b)return;
+ var show=state.track!==1&&pausePointCount(state.track)>0;
+ b.classList.toggle("hidden",!show);
+ var actions=$("listenActions");
+ if(actions)actions.classList.toggle("single",!show);
+ b.setAttribute("aria-pressed",state.tryMode?"true":"false");
+ b.textContent=state.tryMode?"Pause & Try: On":"Pause & Try: Off";
+ document.body.classList.toggle("try-on",!!(state.tryMode&&show));
 }
 function listenHeard(n){
  var p=db.progress[n];
@@ -32,10 +44,11 @@ function vocabMeta(n){
 function openLesson(n){
  n=Math.min(90,Math.max(1,n|0));
  if(!unlocked(n)){toast("Finish lesson "+(n-1)+" first — the path unlocks in order.");showView("path");return}
- state.track=n;state.stepInit={};state.lessonXP=0;setLastLesson(n);
+ state.track=n;state.stepInit={};state.lessonXP=0;state.tryMode=loadTryModePref();setLastLesson(n);
  var u=UNITS[unitOf(n)];
+ var pCount=pausePointCount(n);
  $("lessonHead").innerHTML="<p class=\"kicker\">Unit "+(unitOf(n)+1)+" · "+u.cefr+" · Lesson "+n+" of 90</p><h1>"+esc(lessonTitle(n))+"</h1>"+
-  "<p class=\"meta\""+(n===1?" style=\"margin-bottom:18px\"":"")+">"+fmt(TRACKS[n-1].dur)+" of audio · "+(n===1?"Introduction · listen only":vocabMeta(n)+" · "+((RULES[n]||[]).length)+" rules")+"</p>";
+  "<p class=\"meta\""+(n===1?" style=\"margin-bottom:18px\"":"")+">"+fmt(TRACKS[n-1].dur)+" audio · "+(n===1?"Introduction · listen only":vocabMeta(n)+" · "+((RULES[n]||[]).length)+" rules"+(pCount?" · "+pCount+" pauses":""))+"</p>";
  $("btnToLearn").classList.toggle("hidden",n===1);
  $("introFinish").classList.toggle("hidden",n!==1);
  renderStepper();
@@ -43,6 +56,7 @@ function openLesson(n){
  loadTrackAudio(n,true);
  refreshDownloadBtn(n);
  renderTranscript(n);
+ syncTryButton();
  refreshUpcoming();
  var f=flag(n);
  var first=n===1?"listen":!f.listen?"listen":!f.learn?"learn":!f.words?"words":!f.practice?"practice":"finish";
@@ -141,40 +155,51 @@ function bindLessonEvents(){
   if(tryOpen&&state.trySeg>=0)state.revealed[state.trySeg]=1;
   hideTryBar();refreshUpcoming();
   if(state.audio.paused)state.audio.play().catch(function(){toast("Tap Download offline first if playback fails")});else state.audio.pause();updatePlayerUI(true)};
- if($("btnTryMode"))$("btnTryMode").onclick=function(){state.tryMode=!state.tryMode;this.setAttribute("aria-pressed",state.tryMode?"true":"false");
-  document.body.classList.toggle("try-on",state.tryMode);
-  if(!state.tryMode)hideTryBar();refreshUpcoming();
-  toast(state.tryMode?"Pause & Try on — answer before you check":"Pause & Try off — free listening")};
+ var tryTimer=null;
+ function startTryTimer(){if(tryTimer)return;tryTimer=setInterval(function(){checkTryPause()},60)}
+ function stopTryTimer(){if(tryTimer){clearInterval(tryTimer);tryTimer=null}}
+ if($("btnTryMode"))$("btnTryMode").onclick=function(){
+  state.tryMode=!state.tryMode;
+  saveTryModePref(state.tryMode);
+  syncTryButton();
+  if(!state.tryMode)hideTryBar();
+  refreshUpcoming();
+  toast(state.tryMode?"Pause & Try on — say it before you check":"Pause & Try off — free listening")};
  function tryCheck(){
   if(state.trySeg>=0)state.revealed[state.trySeg]=1;
   hideTryBar();refreshUpcoming();
+  state.lastTryT=state.audio?(state.audio.currentTime||0):0;
   if(state.audio)state.audio.play().catch(function(){})}
  function tryRepeat(){
   var segs=DATA[state.track]||[],prev=(state.trySeg>=0)?segs[state.trySeg-1]:null;
   if(state.trySeg>=0)delete state.tryHandled[state.trySeg];
   hideTryBar();state.trySeg=-1;
-  if(prev){try{state.audio.currentTime=prev[2]+0.02}catch(e){}state.audio.play().catch(function(){})}}
+  if(prev){
+   var t0=Math.max(0,(prev[2]||0)-0.04);
+   try{state.audio.currentTime=t0}catch(e){}
+   state.lastTryT=t0;
+   state.audio.play().catch(function(){})}}
  $("tryPopContinue").onclick=tryCheck;
  $("tryPopSkip").onclick=tryCheck;
  $("tryPopRepeat").onclick=tryRepeat;
  $("tryPop").addEventListener("click",function(e){if(e.target===$("tryPop"))tryCheck()});
  $("tryPopOff").onclick=function(){
   state.tryMode=false;
-  var b=$("btnTryMode");if(b)b.setAttribute("aria-pressed","false");
-  document.body.classList.toggle("try-on",false);
+  saveTryModePref(false);
+  syncTryButton();
   tryCheck();
   toast("Pause & Try off — free listening") };
  $("wpClose").onclick=hideWordPop;
  $("wpHear").onclick=function(){if(state.pop&&state.pop.item&&state.pop.item.es)speakSpanish(state.pop.item.es)};
- $("wpFromHere").onclick=function(){if(state.pop){try{state.audio.currentTime=state.pop.time+0.01}catch(e){}state.audio.play().catch(function(){})}hideWordPop()};
- $("btnBack10").onclick=function(){try{state.audio.currentTime=Math.max(0,state.audio.currentTime-10)}catch(e){}};
- $("btnFwd10").onclick=function(){try{state.audio.currentTime=Math.min(state.audio.duration||1e9,state.audio.currentTime+10)}catch(e){}};
+ $("wpFromHere").onclick=function(){if(state.pop){try{state.audio.currentTime=state.pop.time+0.01;state.lastTryT=state.audio.currentTime}catch(e){}state.audio.play().catch(function(){})}hideWordPop()};
+ $("btnBack10").onclick=function(){try{state.audio.currentTime=Math.max(0,state.audio.currentTime-10);state.lastTryT=state.audio.currentTime}catch(e){}};
+ $("btnFwd10").onclick=function(){try{state.audio.currentTime=Math.min(state.audio.duration||1e9,state.audio.currentTime+10);state.lastTryT=state.audio.currentTime}catch(e){}};
  $("btnSpeed").onclick=function(){state.speedIdx=(state.speedIdx+1)%state.speeds.length;state.audio.playbackRate=state.speeds[state.speedIdx];$("btnSpeed").textContent=state.speeds[state.speedIdx]+"×"};
  $$("[data-text-mode]").forEach(function(b){b.onclick=function(){setTextMode(b.dataset.textMode)}});
  setTextMode(textMode());
  $("btnDownload").onclick=function(){downloadTrack(state.track)};
  $("seek").addEventListener("input",function(){$("tCur").textContent=fmt(this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur))});
- $("seek").addEventListener("change",function(){try{state.audio.currentTime=this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur)}catch(e){}updatePlayerUI(true)});
+ $("seek").addEventListener("change",function(){try{state.audio.currentTime=this.value/1000*(state.audio.duration||TRACKS[state.track-1].dur);state.lastTryT=state.audio.currentTime}catch(e){}updatePlayerUI(true)});
  $("transcript").addEventListener("click",function(e){
   if(document.body.classList.contains("text-lines")){
    var seg=e.target.closest?e.target.closest(".seg"):null;
@@ -185,7 +210,7 @@ function bindLessonEvents(){
    hideWordPop();
    var jump=+w.dataset.t;
    if(!isFinite(jump))jump=0;
-   try{state.audio.currentTime=Math.max(0,jump+0.01)}catch(err){}
+   try{state.audio.currentTime=Math.max(0,jump+0.01);state.lastTryT=state.audio.currentTime}catch(err){}
    state.audio.play().catch(function(){});
    return}
   var gi=+w.dataset.i,segIdx=state.flat[gi]?state.flat[gi].seg:-1;
@@ -211,9 +236,10 @@ function bindLessonEvents(){
   if(!flag(state.track).words){toast("Grade every card with Again or Got it first.");return}
   goStep("practice")};
  state.audio.addEventListener("timeupdate",function(){updatePlayerUI()});
- state.audio.addEventListener("play",function(){updatePlayerUI(true)});
- state.audio.addEventListener("pause",function(){updatePlayerUI(true)});
- state.audio.addEventListener("ended",function(){if(state.track){
+ state.audio.addEventListener("play",function(){state.lastTryT=state.audio.currentTime||0;startTryTimer();updatePlayerUI(true)});
+ state.audio.addEventListener("pause",function(){stopTryTimer();updatePlayerUI(true)});
+ state.audio.addEventListener("seeked",function(){state.lastTryT=state.audio.currentTime||0});
+ state.audio.addEventListener("ended",function(){stopTryTimer();if(state.track){
   setFlag(state.track,"listen");
   if(state.track===1&&state.audio.dataset.track==="1"){
    var p=db.progress[1]=db.progress[1]||{};p.heard=true;saveProgress();
