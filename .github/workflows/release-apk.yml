@@ -51,7 +51,8 @@ jobs:
         run: bash scripts/build-apk.sh
 
       - name: Verify APK signature
-        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/release/espanol-b1.apk
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/release/espanol-b1.apk
 
       - name: Publish GitHub Release
         env:
