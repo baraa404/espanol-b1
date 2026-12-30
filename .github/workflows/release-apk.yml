@@ -1,0 +1,76 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+      site_url:
+        description: "Live website URL for OTA updates"
+        required: true
+        default: "https://espanol-b1.pages.dev"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build signed release APK
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://espanol-b1.pages.dev' }}
+        run: bash scripts/build-apk.sh
+
+      - name: Verify APK signature
+        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/release/espanol-b1.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          NOTES="Offline-first Android APK for **Español B1** (\`com.baraa404.espanolb1\`, Android 7.0+).
+
+          ### What's inside (~40 MB)
+          - Complete course web app (all 90 synced transcripts, grammar rules, flashcards, conjugation trainer, graded readings)
+          - All **4,050** Spanish word & sentence TTS voice clips pre-packaged for instant offline playback
+          - Native loading screen with strict timeouts (falls back immediately when offline or slow, plus an **Open offline now** button)
+          - Automatic incremental website updates from \`https://espanol-b1.pages.dev/app-manifest.json\` — future website updates apply automatically without rebuilding the APK
+          - Wi-Fi-friendly **Settings → Offline word & sentence voices** button to download any newly added voice clips later, plus **Offline lesson tracks** for the 90 Language Transfer MP3s"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" android/release/espanol-b1.apk --clobber
+          else
+            gh release create "$TAG" android/release/espanol-b1.apk \
+              --title "Español B1 Android $TAG" \
+              --notes "$NOTES"
+          fi
