@@ -1,15 +1,39 @@
-# Español B1 — Complete Spanish Course (A1 → B1)
+<div align="center">
 
-A Duolingo-style learning app built around the 90 **Language Transfer**
-audio lessons: listen with word-by-word synced transcripts, learn the
-rules in writing, spaced-repetition flashcards, production practice
-(say it, build it with word tiles, combine, create — no typing drills), unit tests, a verb
-conjugation trainer, themed vocabulary and graded readings A1→B1.
+# 🇪🇸 Español B1
 
-Audio & transcripts © Language Transfer
-(https://www.languagetransfer.org) — a free course.
+### Complete Spanish Course — A1 → B1, fully offline
 
-## Run it
+**90 Language Transfer lessons** with word-by-word synced transcripts,
+spaced-repetition flashcards, production practice, a conjugation trainer,
+graded readings — and **4,050 native-voice clips** for every word and sentence.
+
+[![Live site](https://img.shields.io/badge/Live-espanol--b1.pages.dev-2ea44f?style=for-the-badge)](https://espanol-b1.pages.dev)
+[![Android APK](https://img.shields.io/badge/Android-offline--first_APK-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/baraa404/espanol-b1/releases)
+[![Next.js](https://img.shields.io/badge/Next.js-static_export-000000?style=for-the-badge&logo=next.js)](https://nextjs.org)
+
+</div>
+
+---
+
+## ✨ What it does
+
+| | |
+|---|---|
+| 🎧 **Listen** | All 90 Language Transfer tracks, speech-enhanced to about −14 LUFS, with **word-by-word synced transcripts** — upcoming lines stay blurred so you listen first, read second |
+| 🗣️ **Pause & Try** | Playback pauses after every teacher prompt: say your answer out loud, then tap **"I said it — play to check"** |
+| 👆 **Tap any word** | Dotted-underlined Spanish words open a meaning card and play the word in a clear European Spanish voice |
+| 🃏 **Flashcards** | Spaced repetition over atomic pieces only — no composed sentences, so every card teaches something new |
+| 🧩 **Practice** | Say it, build it with word tiles, combine, create — **no typing drills**. Practice needs 7/10 to unlock the next lesson |
+| 📖 **Readings & vocab** | Graded readings A1→B1 and themed vocabulary that unlock as you progress |
+| 🔤 **Conjugation trainer** | Drill verb tenses as they unlock along the path |
+| 📴 **Fully offline** | Download lesson tracks and all 4,050 voice clips once; progress, audio and clips survive reloads |
+
+Lesson 1 is an audio-only introduction. Lessons 2–90 follow a 5-step loop:
+**Listen → Learn → Words → Practice → Finish**, on a locked path — green is
+current, gold ✓ is done, grey is locked.
+
+## 🚀 Run it
 
 ```bash
 npm install
@@ -18,100 +42,77 @@ npm run build      # static Next.js export in dist/
 npm start          # serve the export from dist/
 ```
 
-Lesson 1 is an audio-only introduction; listening to it unlocks lesson 2.
-Lessons 2–90 are a 5-step loop — Listen → Learn → Words → Practice → Finish.
-A first visit shows a short welcome. Path nodes stay locked until the
-previous lesson is finished (practice needs 7/10). **Pause & Try** (on by
-default) pauses right after the teacher finishes each prompt and pops up a
-*"Your turn — pronounce it!"* card: say your answer out loud, then tap
-**"I said it — play to check"**. The first transcript line is visible;
-upcoming lines stay blurred until you reach them. Tap any dotted-underlined
-Spanish word for its meaning card. Green is current, gold ✓ means done,
-grey is locked. Words, grammar tenses and readings unlock as you progress.
+No backend, no API key at runtime. Progress lives in `localStorage`
+(`cs-progress`, `esb1-*`), lesson tracks in IndexedDB, voice clips in
+Cache Storage — all keyed to the site origin, so downloads and progress
+carry over between deploys on the same address.
 
-## Offline media (committed)
+## 📱 Android APK (offline-first, auto-updating)
 
-Track audio and voice clips are stored in the repo, so the site plays them
-without an API key and without calling Deepgram.
+`android/` is a lightweight WebView app (`com.baraa404.espanolb1`, Android 7.0+)
+that pre-packages the app shell plus all 4,050 voice clips (~40 MB), so it
+works offline right after install.
 
-```bash
-npm run audio                # download the 90 LT tracks (plain conversion, no enhancement)
-ORIG_DIR=/path/to/originals scripts/enhance-tracks.sh   # rebuild public/audio/track-NN.mp3 enhanced, 192 kbps mono
-npm run tts                  # every word/sentence -> public/tts/*.m4a (AAC 48 kbps)
-```
-
-`DEEPGRAM_API_KEY` is only for generating clips ahead of time. Put it in
-`.env.local` (see `.env.example`) and never commit it. The running site does
-not read that key.
-
-**Rule: after any content update, re-run `npm run tts`** (and `npm run audio`
-if tracks change), then commit the new files. Generators are resumable and
-only create missing clips.
-
-TTS voice: Deepgram **Flux**, chosen final voice
-**Ernesto** (`flux-ernesto-es`, expressivity 2), generated as lossless WAV
-and transcoded to tiny AAC 48k files (4,050 clips in the manifest, about 37 MB).
-`src/data/tts-manifest.json` maps each text to its clip; the app falls
-back to the browser voice for anything missing. The production build
-registers a service worker (`public/sw.js`) so the shell and media
-(range/seek requests included) work fully offline.
-
-Lesson tracks in `public/audio/` are the original Language Transfer recordings
-after speech enhancement: DeepFilterNet3 noise reduction, gentle voice EQ,
-compression, and loudness raised to about -14 LUFS with peaks limited below
-about -1 dBFS. They are mono MP3 at 192 kbps, and duration and timing are
-unchanged so transcript timings stay aligned. The player and each lesson's
-“Download offline” button use these repo files (the Language Transfer CDN is
-only a fallback). The Progress page has “Download all voice clips”, which saves
-every word and sentence clip for offline playback.
-
-## Structure
-
-- Next.js (App Router) static export: `next.config.mjs` sets `output: "export"` and writes `dist/`
-- `app/layout.jsx` — document head, appearance script, course stylesheet
-- `app/page.jsx` + `app/course-markup.html` — the course markup (the old index.html body, unchanged)
-- `app/course-boot.jsx` — client component that starts `src/main.js` after the markup is on the page
-- `public/appearance.js` — Light / Dark / System, runs before paint
-- `src/main.js` — boot, navigation wiring, deep links (`?go=lesson&n=2&step=practice`)
-- `src/router.js` — view switching
-- `src/lib/` — utils, shared state, progress/XP/flashcard store, TTS, conjugation engine
-- `src/data/` — `course-data.js` (LT tracks/transcripts/rules/vocab JSON) + authored `content.js` (units, themes, readings)
-- `src/services/player.js` — audio streaming/offline cache (IndexedDB) + transcript sync
-- `src/features/` — path, lesson, study (flashcards/practice/tests), grammar, flashcards home, reading, progress
-- `src/styles/main.css` — all styling (light + dark)
-
-## Data
-
-`src/data/*.json` was extracted from the original single-file site
-(`npm run extract-data [path]`) and is committed in-project, so the app
-needs no backend. Progress lives in `localStorage` under the same keys
-as the single-file version (`cs-progress`, `esb1-*`), so progress and
-downloaded tracks carry over when the build is served from the same origin.
-
-## Android APK (offline-first with automatic website updates)
-
-`android/` contains a lightweight Android WebView app (`com.baraa404.espanolb1`)
-that pre-packages the web app shell plus all 4,050 TTS voice clips (~40 MB APK)
-so it works offline right after install.
-
-- **Automatic updates without rebuilding the APK:** `npm run build` runs
-  `scripts/generate-app-manifest.mjs`, writing `dist/app-manifest.json` with a
-  content hash for every app-shell file. On launch, the APK shows a native
-  loading screen and checks `https://espanol-b1.pages.dev/app-manifest.json`
-  with strict timeouts (3.5s connect/read, 5s manifest deadline, 25s update
-  deadline, plus an "Open offline now" button after 2s).
-- **Offline fallback:** If offline, slow, or unchanged, it opens the existing
-  local bundle immediately. When the website updates, it downloads only changed
-  files, verifies their SHA-256 hashes, swaps atomically, and serves everything
-  on the same real origin so `localStorage` progress and IndexedDB lesson tracks
-  stay intact.
-- **Rebuild the APK:**
+- On launch it checks `https://espanol-b1.pages.dev/app-manifest.json`
+  (generated at build time with a content hash per file) with strict timeouts.
+- Website updates download only changed files, verify SHA-256 hashes, and swap
+  atomically — **no APK rebuild needed** for content or UI changes.
+- Offline or slow? It opens the local bundle immediately, with an
+  **"Open offline now"** button after 2 seconds.
 
 ```bash
-npm run android:apk
-# or override the site URL:
-SITE_URL=https://your-domain.example npm run android:apk
+npm run android:apk    # signed APK -> android/release/espanol-b1.apk
 ```
 
-The signed APK is written to `android/release/espanol-b1.apk`.
+Releases are built by GitHub Actions (`.github/workflows/release-apk.yml`)
+on version tags.
 
+## 🔊 Audio & voice clips
+
+All media is committed to the repo, so the site plays everything without an
+API key:
+
+- **Lesson tracks** (`public/audio/track-NN.mp3`) — original Language Transfer
+  recordings after DeepFilterNet3 noise reduction, voice EQ, compression and
+  loudness normalization. Duration and timing are unchanged, so transcript
+  sync stays aligned.
+- **Voice clips** (`public/tts/*.m4a`) — 4,050 word/sentence clips in a clear
+  European Spanish female voice, mapped by `src/data/tts-manifest.json`.
+  Anything missing falls back to the browser voice.
+
+Regenerate media only when content changes (generators are resumable and
+only create missing files):
+
+```bash
+npm run audio    # download the 90 LT tracks
+npm run tts      # regenerate missing voice clips
+```
+
+## 🗂️ Structure
+
+```
+app/                  Next.js App Router shell (static export to dist/)
+src/main.js           boot, navigation, deep links (?go=lesson&n=2&step=practice)
+src/router.js         view switching
+src/lib/              state, progress/XP/flashcard store, TTS, conjugation engine
+src/data/             course data (tracks, transcripts, rules, vocab, readings)
+src/services/         audio player, offline cache (IndexedDB), transcript sync
+src/features/         path, lesson, study, grammar, flashcards, reading, progress
+public/audio/         90 enhanced lesson tracks
+public/tts/           4,050 voice clips
+public/sw.js          service worker — shell + media work fully offline
+android/              offline-first Android app with website OTA updates
+scripts/              media generation, APK build, app-manifest generation
+```
+
+## 🙏 Credits
+
+Audio & transcripts © [Language Transfer](https://www.languagetransfer.org) —
+a free course. This app is a study companion built around their Complete
+Spanish course; go support them.
+
+<div align="center">
+
+**[▶ Start learning](https://espanol-b1.pages.dev)**
+
+</div>
