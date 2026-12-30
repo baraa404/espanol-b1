@@ -135,7 +135,7 @@ class OtaUpdater(private val context: Context) {
             return UpdateResult.Offline(localVersion)
         }
 
-        onStatus("Checking for updates…", null)
+        onStatus("Checking for updates… (on update #${localManifest?.update ?: 0})", null)
 
         val checkStart = System.currentTimeMillis()
         val manifestUrl = "${BuildConfig.SITE_URL}/$MANIFEST_NAME?t=$checkStart"
@@ -198,7 +198,7 @@ class OtaUpdater(private val context: Context) {
                 targetFile.parentFile?.mkdirs()
 
                 val pct = ((completed * 100) / totalFiles.coerceAtLeast(1)).coerceIn(0, 99)
-                onStatus("Updating course (${completed + 1}/$totalFiles)…", pct)
+                onStatus("Updating to update #${remoteManifest.update} (${completed + 1}/$totalFiles)…", pct)
 
                 // Reuse unchanged files locally when SHA-256 matches.
                 val reused = localFiles[relPath]?.hash == entry.hash &&

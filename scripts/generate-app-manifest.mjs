@@ -61,9 +61,12 @@ for (const rel of relFiles) {
 }
 
 const version = versionHasher.digest("hex").slice(0, 16);
+let update = 0;
+try { update = parseInt(fs.readFileSync(path.join(DIST_DIR, "version.txt"), "utf8").trim(), 10) || 0; } catch {}
 const manifest = {
   schema: 1,
   version,
+  update,
   builtAt: new Date().toISOString(),
   fileCount: relFiles.length,
   totalBytes,
@@ -72,5 +75,5 @@ const manifest = {
 
 fs.writeFileSync(OUT_FILE, JSON.stringify(manifest, null, 2) + "\n", "utf8");
 console.log(
-  `[app-manifest] version=${version} files=${relFiles.length} size=${(totalBytes / 1024 / 1024).toFixed(2)} MB -> dist/app-manifest.json`
+  `[app-manifest] update=#${update} version=${version} files=${relFiles.length} size=${(totalBytes / 1024 / 1024).toFixed(2)} MB -> dist/app-manifest.json`
 );

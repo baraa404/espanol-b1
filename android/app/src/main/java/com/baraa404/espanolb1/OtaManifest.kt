@@ -10,6 +10,7 @@ data class ManifestFile(
 data class OtaManifest(
     val schema: Int,
     val version: String,
+    val update: Int = 0,
     val builtAt: String,
     val files: Map<String, ManifestFile>
 ) {
@@ -20,6 +21,7 @@ data class OtaManifest(
                 val schema = root.optInt("schema", -1)
                 val version = root.optString("version", "").trim()
                 val builtAt = root.optString("builtAt", "").trim()
+                val update = root.optInt("update", 0)
                 val filesObj = root.optJSONObject("files") ?: return null
                 if (schema != 1 || version.isEmpty()) return null
 
@@ -35,7 +37,7 @@ data class OtaManifest(
                     map[relPath] = ManifestFile(hash = hash, size = size)
                 }
                 if (map.isEmpty() || !map.containsKey("index.html")) return null
-                OtaManifest(schema = schema, version = version, builtAt = builtAt, files = map)
+                OtaManifest(schema = schema, version = version, update = update, builtAt = builtAt, files = map)
             } catch (_: Exception) {
                 null
             }

@@ -32,6 +32,9 @@ function bindWelcome() {
 
 function init() {
   state.audio = $("audio");
+  fetch("version.txt", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+    var el = $("appVersion"); if (el) el.textContent = "Update #" + t.trim();
+  }).catch(function () {});
   bindLessonEvents(); bindProgress(); bindTtsOffline(); bindTracksOffline(); initGrammar(); bindWelcome();
   $$(".navtab").forEach(function (b) { b.onclick = function () { showView(b.dataset.nav); }; });
   /* Settings: opened from the gear in the glass navigation bar or the row on Progress. */

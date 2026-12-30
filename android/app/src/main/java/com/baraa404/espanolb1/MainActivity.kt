@@ -265,7 +265,7 @@ class MainActivity : AppCompatActivity() {
                 is UpdateResult.Updated -> {
                     // Clear Chromium HTTP cache so fresh OTA chunks are never shadowed; preserves localStorage & IndexedDB.
                     webView.clearCache(true)
-                    loadingStatus.text = "Updated! Loading course…"
+                    loadingStatus.text = "Updated to update #${updater.currentLocalManifest()?.update ?: 0}! Loading course…"
                 }
                 is UpdateResult.Offline -> {
                     loadingStatus.setText(R.string.status_offline)
@@ -276,7 +276,9 @@ class MainActivity : AppCompatActivity() {
                 is UpdateResult.Skipped -> {
                     loadingStatus.setText(R.string.status_loading)
                 }
-                is UpdateResult.UpToDate,
+                is UpdateResult.UpToDate -> {
+                    loadingStatus.text = "On latest update #${updater.currentLocalManifest()?.update ?: 0}. Loading course…"
+                }
                 is UpdateResult.Failed -> {
                     loadingStatus.setText(R.string.status_loading)
                 }
