@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/app-logo-192.png" width="96" alt="Español B1 logo">
+
 # 🇪🇸 Español B1
 
 ### Complete Spanish Course — A1 → B1, fully offline
