@@ -6,7 +6,7 @@
   "description": "Complete Spanish A1->B1 course: Language Transfer tracks with a Duolingo-style path, flashcards, grammar trainer and graded readings. Production practice: say it, build it, combine and create.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/generate-app-manifest.mjs",
+    "build": "node scripts/import-voice2-clips.mjs && next build && node scripts/generate-app-manifest.mjs",
     "android:prepare": "npm run build && node scripts/prepare-android-assets.mjs",
     "android:apk": "bash scripts/build-apk.sh",
     "extract-data": "node scripts/extract-data.mjs",
