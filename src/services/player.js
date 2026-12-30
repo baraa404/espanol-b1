@@ -28,9 +28,8 @@ function idbDelete(k){return idb().then(function(db){return new Promise(function
 function loadTrackAudio(n,streamOK){
  var t=TRACKS[n-1];
  function useBlob(blob){
-  if(blobCache[n])return;
   blobCache[n]=blob;
-  if(state.audio.dataset.track===String(n))return;
+  if(state.audio.dataset.track===String(n)&&state.audio.src.indexOf("blob:")===0)return;
   var old=state.audio.src;if(old&&old.indexOf("blob:")===0)URL.revokeObjectURL(old);
   state.audio.src=URL.createObjectURL(blob);state.audio.dataset.track=String(n);
   var p=db.progress[n]||{};if(p.pos&&!p.done){state.audio.addEventListener("loadedmetadata",function(){try{state.audio.currentTime=p.pos}catch(e){updatePlayerUI()}},{once:true})}
@@ -58,13 +57,18 @@ function refreshDownloadBtn(n){
 }
 function downloadTrack(n){
  var t=TRACKS[n-1],btn=$("btnDownload");btn.disabled=true;btn.textContent="Downloading…";
- fetch(localTrackSrc(n),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("fetch failed");
+ fetch(localTrackSrc(n),{cache:"no-store"}).then(function(r){
+  var ct=(r.headers.get("content-type")||"").toLowerCase();
+  if(!r.ok||ct.indexOf("text/html")>=0)return fetch(t.url,{cache:"no-store"});
+  return r}).then(function(r){if(!r.ok)throw new Error("fetch failed");
   var total=+r.headers.get("content-length")||t.size;
   if(!r.body||!r.body.getReader)return r.blob();
   var reader=r.body.getReader(),chunks=[],got=0;
   function pump(){return reader.read().then(function(x){if(x.done)return new Blob(chunks,{type:"audio/mpeg"});
    chunks.push(x.value);got+=x.value.length;btn.textContent="Downloading "+Math.round(got/total*100)+"%";return pump()})}
-  return pump()}).then(function(blob){return idbPut(n,blob).then(function(){return blob})})
+  return pump()}).then(function(blob){
+  if(!blob||blob.size<100000)throw new Error("bad audio");
+  return idbPut(n,blob).then(function(){return blob})})
  .then(function(blob){btn.textContent="Saved offline ✓";btn.disabled=false;delete blobCache[n];loadTrackAudio(n,true);toast("Lesson "+n+" saved offline")})
  .catch(function(){btn.textContent="Download failed — retry";btn.disabled=false;toast("Download failed. Check your connection and try again.")});
 }

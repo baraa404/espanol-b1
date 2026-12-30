@@ -109,7 +109,7 @@ body.hide-text .words{filter:blur(7px)}
 .w-es.current{color:var(--ink)}
 .ex-es{border-bottom:2px dotted #8ec9f5}
 /* Pause & Try: lines you haven't reached yet stay hidden until you've tried */
-body.try-on .seg.upcoming .words{filter:blur(6px)}
+body.try-on:not(.text-all) .seg.upcoming .words{filter:blur(6px)}
 body.try-on .seg.upcoming .seg-head{opacity:.5}
 /* Pause & Try popup */
 .trypop-back{position:fixed;inset:0;background:rgba(10,20,30,.48);display:flex;align-items:flex-end;justify-content:center;z-index:80;padding:12px}

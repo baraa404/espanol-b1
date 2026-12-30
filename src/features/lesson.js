@@ -269,6 +269,7 @@ function setTextMode(mode){
  mode=mode==="lines"?"lines":"all";
  try{localStorage.setItem("esb1-text-mode",mode)}catch(e){}
  document.body.classList.toggle("text-lines",mode==="lines");
+ document.body.classList.toggle("text-all",mode==="all");
  document.body.classList.remove("hide-text");
  $$("[data-text-mode]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.textMode===mode?"true":"false")});
  refreshUpcoming();
